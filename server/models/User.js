@@ -14,14 +14,21 @@ const paymentDetailsSchema = new mongoose.Schema({
   ifscCode: { type: String, trim: true, uppercase: true, default: "" },
   upiId: { type: String, trim: true, lowercase: true, default: "" },
   qrCodeBase64: { type: String, default: "" },
-  enabledMethods: { type: [String], enum: ["upi", "netbanking", "card"], default: [] },
+  enabledMethods: { type: [String], enum: ["upi", "cash_on_delivery"], default: [] },
 }, { _id: false });
 
 const userSchema = new mongoose.Schema({
   fullName: { type: String, required: true, trim: true, maxlength: 120 },
-  email: { type: String, trim: true, lowercase: true, sparse: true, unique: true },
+  email: {
+    type: String, required: true, trim: true, lowercase: true, unique: true,
+    match: /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@(?:[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$/,
+  },
   phone: { type: String, required: true, trim: true, unique: true },
   passwordHash: { type: String, required: true, select: false },
+  passwordResetTokenHash: { type: String, select: false, index: true },
+  passwordResetExpires: { type: Date, select: false },
+  passwordResetRequestedAt: { type: Date, select: false },
+  tokenVersion: { type: Number, default: 0, min: 0 },
   age: { type: Number, min: 18, max: 120 },
   role: { type: String, required: true, enum: ["farmer", "customer"] },
   isPhoneVerified: { type: Boolean, default: false },

@@ -24,18 +24,31 @@ KisanDirect is a React marketplace with an Express/Mongoose API. Run the Vite cl
 
 3. Start the API:
 
+   For local MongoDB, run the API with a local database URI (this overrides `MONGO_URI` only for this process; the remaining settings load from `server/.env`):
+
    ```sh
-   npm run server
+   MONGO_URI=mongodb://127.0.0.1:27017/kisandirect npm run server
    ```
 
-   The API listens at `http://localhost:5000`. It seeds sample produce and demo accounts when the products collection is empty. Demo login:
+   If you use another MongoDB connection, set `MONGO_URI` in `server/.env` and run `npm run server`.
 
-   - Farmer: `dev.farmer@kisandirect.demo`
-   - Customer: `arjun.customer@kisandirect.demo`
-   - Password for both: `Demo123!`
+   The API listens at `http://localhost:5000`. It does not create demo accounts or listings automatically. Customers and farmers can create their own accounts through Sign Up.
 
-   Local OTP codes are printed to the API terminal and expire after five minutes.
-   To connect an SMS sender, set `SMS_GATEWAY_URL` to an endpoint accepting a JSON `{ "phone", "message" }` POST; optionally set `SMS_GATEWAY_TOKEN` for a bearer token. No SMS is sent unless configured.
+   To delete all customer/farmer accounts and related listings, orders, messages, bookings, and notifications in the configured database, back it up and run:
+
+   ```sh
+   npm run clear-accounts -- --confirm-reset
+   ```
+
+   For a production database, also pass `--confirm-production-reset`. Verify `MONGO_URI` points to the intended database before running; this operation is destructive.
+
+   Configure real outbound messaging in `server/.env` before using signup OTP or password reset:
+
+   - Email: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`. `SMTP_SECURE` is optional (defaults to secure for port 465). For Gmail, use an app password.
+   - SMS: set `SMS_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_PHONE_NUMBER`, or set `SMS_PROVIDER=fast2sms` with `FAST2SMS_API_KEY`.
+   - Optional test-recipient restriction: set `RESTRICT_TO_ALLOWED_RECIPIENTS=true` and configure both `ALLOWED_EMAIL_1/2` and `ALLOWED_PHONE_1/2`. When enabled, only those configured addresses and numbers can receive resets or OTPs.
+
+   OTPs expire after five minutes, are stored as keyed hashes in MongoDB, and can be verified only a limited number of times. Indian mobile numbers may be entered with or without the `+91` country code. If a provider is missing or rejects a send, the API responds with a JSON error instead of logging OTPs to the terminal. Password-reset links expire after 30 minutes and can be used once.
 
 4. In a second terminal, start the client:
 
@@ -51,8 +64,22 @@ KisanDirect is a React marketplace with an Express/Mongoose API. Run the Vite cl
 - Authentication uses a JWT stored in browser local storage.
 - Crop images and payment QR images are held as base64 data URLs in MongoDB. Uploads are limited to JPEG, PNG, or WebP up to 5 MB.
 - The AI assistant uses `gemini-2.5-flash`; without `GEMINI_API_KEY`, its endpoint responds with a configuration error.
-- This project does not include an acquiring/payment gateway. UPI links can hand off to a compatible payment app, but net-banking/card processing and payment verification are not implemented. Checkout's ten-minute timer is a client-side demo timer and is not a server-enforced payment reservation. Orders are recorded as pending and must not be treated as proof of payment.
-- OTP delivery is console-only for local development. Connect an SMS provider and add production rate limiting, HTTPS, secrets management, and operational monitoring before deployment.
-- Demo users use a fixed local-only password. In production, set `SEED_DEMO_DATA=false` (or omit it) and never enable demo seeding.
+- Sellers configure UPI and/or cash on delivery. UPI links can hand off to a compatible payment app, but this project does not verify or process payment; orders are recorded as pending and must not be treated as proof of payment.
+- The displayed remaining stock includes the current customer's basket and returns to the full available amount when items are removed. Stock is reserved server-side only when an order is submitted, so another customer's unsubmitted basket does not reserve inventory.
+- Signup checks email syntax and that the domain resolves, validates Indian mobile numbering ranges, and verifies phone ownership through SMS OTP.
+- Support email/phone shown in the contact section are read from `SUPPORT_EMAIL` and `SUPPORT_PHONE`; they are not hardcoded in the client.
 
 Build the client with `npm run build`.
+
+## Deploying on Vercel
+
+Deploy the repository root as a Vite project (`npm run build`, output directory `dist`). Vercel discovers the API function in `api/[...path].js`; the Express API and MongoDB connection are shared with local development. Use a reachable MongoDB deployment and allow Vercel's network access.
+
+Add these values in Vercel's **Project Settings → Environment Variables**; never put provider credentials in client-side `VITE_*` variables or source control:
+
+- Required: `MONGO_URI`, `JWT_SECRET` (at least 24 characters), and `CLIENT_ORIGIN` (the deployed site origin).
+- Email: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`; optionally `SMTP_SECURE`.
+- Select one SMS provider: `SMS_PROVIDER=twilio` and its three `TWILIO_*` values, or `SMS_PROVIDER=fast2sms` and `FAST2SMS_API_KEY`.
+- Optional: `GEMINI_API_KEY`, `SUPPORT_EMAIL`, `SUPPORT_PHONE`, `RESTRICT_TO_ALLOWED_RECIPIENTS`, and the four `ALLOWED_*` recipient values.
+
+The allowlist variables and provider credentials remain server-only. Configure Vercel's Production, Preview, and Development environments as needed, then redeploy after changing variables. Real message delivery cannot work until valid SMTP/SMS provider credentials and any required provider-side sender approvals are configured.

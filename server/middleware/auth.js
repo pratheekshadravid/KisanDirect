@@ -8,6 +8,9 @@ export async function authenticate(req, res, next) {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     const user = await User.findById(payload.sub);
     if (!user) return res.status(401).json({ message: "Account is no longer available." });
+    if ((payload.tokenVersion ?? 0) !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({ message: "Your session has ended. Please sign in again." });
+    }
     req.user = user;
     return next();
   } catch (error) {
@@ -30,6 +33,9 @@ export function requireRole(...roles) {
 export function publicUser(user) {
   const data = user.toObject ? user.toObject() : { ...user };
   delete data.passwordHash;
+  delete data.passwordResetTokenHash;
+  delete data.passwordResetExpires;
+  delete data.tokenVersion;
   delete data.__v;
   return data;
 }

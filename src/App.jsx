@@ -17,8 +17,8 @@ const translations = {
     locationHint: "Turn on location to discover the freshest harvests from farms closest to you.", authTitle: "Your farm-to-home journey", authSub: "Join a community growing a fairer food future.", name: "Full name", email: "Email address", age: "Age",
     phone: "Phone number", sendOtp: "Send OTP", verifyOtp: "Verify OTP", password: "Password", allowLocation: "Allow location access to match me with nearby farms and buyers",
     address: "Delivery address", pincode: "Pincode", categories: "Preferred produce categories", farmName: "Farm name", village: "Village / district", farmSize: "Farm size (acres)", crops: "Primary crops grown",
-    loginWithPhone: "Phone + OTP", loginWithEmail: "Email + password", emailLogin: "Email or phone", ageError: "You must be 18 or older to create an account.", phoneVerifyRequired: "Verify your phone with the 6-digit OTP to continue.", locationDenied: "Location access wasn't granted. You can enable it in your browser settings.", otpSent: "OTP sent. For local demo, check the server console.", otpVerified: "Phone verified",
-    createAccount: "Create my account", welcomeBack: "Welcome back", continue: "Continue", marketTitle: "A better price, on both sides of the basket.", marketSub: "See what the market charges, what farmers earn, and how much you save by buying direct.", search: "Search produce or farmer…", all: "All",
+    loginWithPhone: "Phone + OTP", loginWithEmail: "Email + password", emailLogin: "Email or phone", ageError: "You must be 18 or older to create an account.", phoneVerifyRequired: "Verify your phone with the 6-digit OTP to continue.", locationDenied: "Location access wasn't granted. You can enable it in your browser settings.", otpSent: "Verification code sent.", otpVerified: "Phone verified",
+    createAccount: "Create my account", welcomeBack: "Welcome back", continue: "Continue", forgotPassword: "Forgot password?", resetPassword: "Reset your password", resetEmailInstructions: "Enter the email address you used to create your account.", resetPasswordInstructions: "Choose a new password with at least 8 characters.", newPassword: "New password", confirmPassword: "Confirm new password", sendResetLink: "Send reset link", changePassword: "Change password", passwordsDontMatch: "The passwords do not match.", backToLogin: "Back to login", marketTitle: "A better price, on both sides of the basket.", marketSub: "See what the market charges, what farmers earn, and how much you save by buying direct.", search: "Search produce or farmer…", all: "All",
     vegetables: "Vegetables", fruits: "Fruits", grains: "Grains", dairy: "Dairy & Honey", product: "Crop / product", nearest: "Nearest farmer", marketPrice: "Market price", directPrice: "Farmer price", savings: "You save", buy: "Buy direct",
     helpTitle: "Good for the people who grow. Better for the people who eat.", helpSub: "A shorter supply chain means more value stays where it belongs.", forFarmers: "For farmers", forCustomers: "For customers", fairPricing: "Fair, transparent pricing", zeroMiddlemen: "Zero middlemen", aiListing: "AI-powered listing help", harvestFresh: "Know when it was harvested", lowerPrices: "Fresh food for less", localDiscovery: "Discover farms in your community",
     aboutTitle: "The people behind your produce.", aboutSub: "We're building the most trusted bridge between local farms and the homes they feed.", ourMission: "Our mission", missionText: "Kisan Direct exists to make food commerce fair, transparent, and local. By giving farmers simple digital tools and customers a direct line to their food, we’re growing a future where the people who grow our food thrive.", community: "Community first", transparent: "Radical transparency", local: "Locally rooted",
@@ -34,8 +34,8 @@ const translations = {
     locationHint: "ನಿಮ್ಮ ಹತ್ತಿರದ ತಾಜಾ ಫಸಲನ್ನು ನೋಡಲು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ.", authTitle: "ನಿಮ್ಮ ಹೊಲದಿಂದ ಮನೆಗೆ ಪ್ರಯಾಣ", authSub: "ನ್ಯಾಯಯುತ ಆಹಾರ ಭವಿಷ್ಯಕ್ಕಾಗಿ ನಮ್ಮೊಂದಿಗೆ ಸೇರಿ.", name: "ಪೂರ್ಣ ಹೆಸರು", email: "ಇಮೇಲ್ ವಿಳಾಸ", age: "ವಯಸ್ಸು",
     phone: "ದೂರವಾಣಿ ಸಂಖ್ಯೆ", sendOtp: "OTP ಕಳುಹಿಸಿ", verifyOtp: "OTP ಪರಿಶೀಲಿಸಿ", password: "ಪಾಸ್‌ವರ್ಡ್", allowLocation: "ಹತ್ತಿರದ ರೈತರು ಮತ್ತು ಖರೀದಿದಾರರನ್ನು ಹುಡುಕಲು ಸ್ಥಳ ಅನುಮತಿಸಿ",
     address: "ವಿತರಣಾ ವಿಳಾಸ", pincode: "ಪಿನ್‌ಕೋಡ್", categories: "ಆದ್ಯತೆಯ ಉತ್ಪನ್ನಗಳು", farmName: "ಹೊಲದ ಹೆಸರು", village: "ಗ್ರಾಮ / ಜಿಲ್ಲೆ", farmSize: "ಹೊಲದ ವಿಸ್ತೀರ್ಣ (ಎಕರೆ)", crops: "ಬೆಳೆಯುವ ಪ್ರಮುಖ ಬೆಳೆಗಳು",
-    loginWithPhone: "ದೂರವಾಣಿ + OTP", loginWithEmail: "ಇಮೇಲ್ + ಪಾಸ್‌ವರ್ಡ್", emailLogin: "ಇಮೇಲ್ ಅಥವಾ ದೂರವಾಣಿ", ageError: "ಖಾತೆ ತೆರೆಯಲು ನಿಮ್ಮ ವಯಸ್ಸು 18 ಅಥವಾ ಹೆಚ್ಚು ಇರಬೇಕು.", phoneVerifyRequired: "ಮುಂದುವರಿಯಲು 6 ಅಂಕಿಯ OTP ಮೂಲಕ ಫೋನ್ ಪರಿಶೀಲಿಸಿ.", locationDenied: "ಸ್ಥಳ ಅನುಮತಿ ಸಿಕ್ಕಿಲ್ಲ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಿ.", otpSent: "OTP ಕಳುಹಿಸಲಾಗಿದೆ. ಸ್ಥಳೀಯ ಡೆಮೊಗಾಗಿ ಸರ್ವರ್ ಕನ್ಸೋಲ್ ನೋಡಿ.", otpVerified: "ದೂರವಾಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
-    createAccount: "ಖಾತೆ ತೆರೆಯಿರಿ", welcomeBack: "ಮತ್ತೆ ಸ್ವಾಗತ", continue: "ಮುಂದುವರಿಯಿರಿ", marketTitle: "ಬುಟ್ಟಿಯ ಎರಡೂ ಬದಿಗಳಿಗೆ ಉತ್ತಮ ಬೆಲೆ.", marketSub: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ, ರೈತರ ಆದಾಯ ಮತ್ತು ನೇರ ಖರೀದಿಯ ಉಳಿತಾಯ ನೋಡಿ.", search: "ಉತ್ಪನ್ನ ಅಥವಾ ರೈತರನ್ನು ಹುಡುಕಿ…", all: "ಎಲ್ಲಾ",
+    loginWithPhone: "ದೂರವಾಣಿ + OTP", loginWithEmail: "ಇಮೇಲ್ + ಪಾಸ್‌ವರ್ಡ್", emailLogin: "ಇಮೇಲ್ ಅಥವಾ ದೂರವಾಣಿ", ageError: "ಖಾತೆ ತೆರೆಯಲು ನಿಮ್ಮ ವಯಸ್ಸು 18 ಅಥವಾ ಹೆಚ್ಚು ಇರಬೇಕು.", phoneVerifyRequired: "ಮುಂದುವರಿಯಲು 6 ಅಂಕಿಯ OTP ಮೂಲಕ ಫೋನ್ ಪರಿಶೀಲಿಸಿ.", locationDenied: "ಸ್ಥಳ ಅನುಮತಿ ಸಿಕ್ಕಿಲ್ಲ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಿ.", otpSent: "ಪರಿಶೀಲನಾ ಕೋಡ್ ಕಳುಹಿಸಲಾಗಿದೆ.", otpVerified: "ದೂರವಾಣಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
+    createAccount: "ಖಾತೆ ತೆರೆಯಿರಿ", welcomeBack: "ಮತ್ತೆ ಸ್ವಾಗತ", continue: "ಮುಂದುವರಿಯಿರಿ", forgotPassword: "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?", resetPassword: "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ", resetEmailInstructions: "ಖಾತೆ ರಚಿಸಲು ಬಳಸಿದ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.", resetPasswordInstructions: "ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ.", newPassword: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್", confirmPassword: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ", sendResetLink: "ರೀಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ", changePassword: "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ", passwordsDontMatch: "ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", backToLogin: "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ", marketTitle: "ಬುಟ್ಟಿಯ ಎರಡೂ ಬದಿಗಳಿಗೆ ಉತ್ತಮ ಬೆಲೆ.", marketSub: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ, ರೈತರ ಆದಾಯ ಮತ್ತು ನೇರ ಖರೀದಿಯ ಉಳಿತಾಯ ನೋಡಿ.", search: "ಉತ್ಪನ್ನ ಅಥವಾ ರೈತರನ್ನು ಹುಡುಕಿ…", all: "ಎಲ್ಲಾ",
     vegetables: "ತರಕಾರಿಗಳು", fruits: "ಹಣ್ಣುಗಳು", grains: "ಧಾನ್ಯಗಳು", dairy: "ಹೈನುಗಾರಿಕೆ ಮತ್ತು ಜೇನು", product: "ಬೆಳೆ / ಉತ್ಪನ್ನ", nearest: "ಹತ್ತಿರದ ರೈತ", marketPrice: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ", directPrice: "ರೈತರ ಬೆಲೆ", savings: "ಉಳಿತಾಯ", buy: "ನೇರವಾಗಿ ಖರೀದಿಸಿ",
     helpTitle: "ಬೆಳೆಯುವವರಿಗೆ ಒಳ್ಳೆಯದು. ತಿನ್ನುವವರಿಗೆ ಇನ್ನೂ ಉತ್ತಮ.", helpSub: "ಸರಳ ಪೂರೈಕೆ ಸರಪಳಿ ಹೆಚ್ಚಿನ ಮೌಲ್ಯವನ್ನು ರೈತರಲ್ಲಿ ಉಳಿಸುತ್ತದೆ.", forFarmers: "ರೈತರಿಗಾಗಿ", forCustomers: "ಗ್ರಾಹಕರಿಗಾಗಿ", fairPricing: "ನ್ಯಾಯಯುತ, ಪಾರದರ್ಶಕ ಬೆಲೆ", zeroMiddlemen: "ಮಧ್ಯವರ್ತಿಗಳಿಲ್ಲ", aiListing: "AI ಪಟ್ಟಿಯ ಸಹಾಯ", harvestFresh: "ಕೊಯ್ಲಿನ ದಿನಾಂಕ ತಿಳಿಯಿರಿ", lowerPrices: "ಕಡಿಮೆ ಬೆಲೆಯ ತಾಜಾ ಆಹಾರ", localDiscovery: "ಸ್ಥಳೀಯ ಹೊಲಗಳನ್ನು ಕಂಡುಹಿಡಿಯಿರಿ",
     aboutTitle: "ನಿಮ್ಮ ಆಹಾರದ ಹಿಂದಿರುವ ಜನರು.", aboutSub: "ಸ್ಥಳೀಯ ಹೊಲಗಳು ಮತ್ತು ಅವುಗಳಿಗೆ ಅವಲಂಬಿತ ಮನೆಗಳ ನಡುವೆ ನಂಬಿಕೆಯ ಸೇತುವೆ ನಿರ್ಮಿಸುತ್ತಿದ್ದೇವೆ.", ourMission: "ನಮ್ಮ ಧ್ಯೇಯ", missionText: "ಆಹಾರ ವ್ಯಾಪಾರವನ್ನು ನ್ಯಾಯಯುತ, ಪಾರದರ್ಶಕ ಮತ್ತು ಸ್ಥಳೀಯವಾಗಿಸುವುದು ಕಿಸಾನ್ ಡೈರೆಕ್ಟ್‌ನ ಉದ್ದೇಶ. ರೈತರಿಗೆ ಡಿಜಿಟಲ್ ಸಾಧನ, ಗ್ರಾಹಕರಿಗೆ ನೇರ ಸಂಪರ್ಕ ನೀಡಿ ಸಮೃದ್ಧ ಭವಿಷ್ಯ ನಿರ್ಮಿಸುತ್ತೇವೆ.", community: "ಸಮುದಾಯವೇ ಮೊದಲು", transparent: "ಸಂಪೂರ್ಣ ಪಾರದರ್ಶಕತೆ", local: "ಸ್ಥಳೀಯವಾಗಿ ಬೇರೂರಿದೆ",
@@ -51,8 +51,8 @@ const translations = {
     locationHint: "अपने पास के खेतों से ताज़ी उपज देखने के लिए लोकेशन चालू करें।", authTitle: "खेत से घर तक का आपका सफ़र", authSub: "बेहतर और निष्पक्ष खाद्य भविष्य से जुड़ें।", name: "पूरा नाम", email: "ईमेल पता", age: "उम्र",
     phone: "फ़ोन नंबर", sendOtp: "OTP भेजें", verifyOtp: "OTP सत्यापित करें", password: "पासवर्ड", allowLocation: "पास के किसानों और खरीदारों से जुड़ने के लिए लोकेशन की अनुमति दें",
     address: "डिलीवरी का पता", pincode: "पिनकोड", categories: "पसंदीदा उपज श्रेणियाँ", farmName: "खेत का नाम", village: "गाँव / ज़िला", farmSize: "खेत का आकार (एकड़)", crops: "मुख्य फ़सलें",
-    loginWithPhone: "फ़ोन + OTP", loginWithEmail: "ईमेल + पासवर्ड", emailLogin: "ईमेल या फ़ोन", ageError: "खाता बनाने के लिए आपकी उम्र 18 या उससे अधिक होनी चाहिए।", phoneVerifyRequired: "आगे बढ़ने के लिए 6 अंकों के OTP से फ़ोन सत्यापित करें।", locationDenied: "लोकेशन की अनुमति नहीं मिली। इसे ब्राउज़र सेटिंग में चालू करें।", otpSent: "OTP भेजा गया। स्थानीय डेमो के लिए सर्वर कंसोल देखें।", otpVerified: "फ़ोन सत्यापित",
-    createAccount: "मेरा खाता बनाएँ", welcomeBack: "वापस स्वागत है", continue: "आगे बढ़ें", marketTitle: "टोकरी के दोनों तरफ़ बेहतर दाम।", marketSub: "बाज़ार का भाव, किसानों की कमाई और सीधे खरीदने पर आपकी बचत देखें।", search: "उपज या किसान खोजें…", all: "सभी",
+    loginWithPhone: "फ़ोन + OTP", loginWithEmail: "ईमेल + पासवर्ड", emailLogin: "ईमेल या फ़ोन", ageError: "खाता बनाने के लिए आपकी उम्र 18 या उससे अधिक होनी चाहिए।", phoneVerifyRequired: "आगे बढ़ने के लिए 6 अंकों के OTP से फ़ोन सत्यापित करें।", locationDenied: "लोकेशन की अनुमति नहीं मिली। इसे ब्राउज़र सेटिंग में चालू करें।", otpSent: "सत्यापन कोड भेजा गया।", otpVerified: "फ़ोन सत्यापित",
+    createAccount: "मेरा खाता बनाएँ", welcomeBack: "वापस स्वागत है", continue: "आगे बढ़ें", forgotPassword: "पासवर्ड भूल गए?", resetPassword: "अपना पासवर्ड रीसेट करें", resetEmailInstructions: "खाता बनाते समय इस्तेमाल किया गया ईमेल पता दर्ज करें।", resetPasswordInstructions: "कम से कम 8 अक्षरों का नया पासवर्ड चुनें।", newPassword: "नया पासवर्ड", confirmPassword: "नए पासवर्ड की पुष्टि करें", sendResetLink: "रीसेट लिंक भेजें", changePassword: "पासवर्ड बदलें", passwordsDontMatch: "दोनों पासवर्ड मेल नहीं खाते।", backToLogin: "लॉगिन पर वापस जाएँ", marketTitle: "टोकरी के दोनों तरफ़ बेहतर दाम।", marketSub: "बाज़ार का भाव, किसानों की कमाई और सीधे खरीदने पर आपकी बचत देखें।", search: "उपज या किसान खोजें…", all: "सभी",
     vegetables: "सब्ज़ियाँ", fruits: "फल", grains: "अनाज", dairy: "डेयरी और शहद", product: "फ़सल / उत्पाद", nearest: "नज़दीकी किसान", marketPrice: "बाज़ार भाव", directPrice: "किसान का भाव", savings: "आपकी बचत", buy: "सीधे खरीदें",
     helpTitle: "उगाने वालों के लिए अच्छा। खाने वालों के लिए बेहतर।", helpSub: "छोटी सप्लाई चेन से ज़्यादा कमाई सही लोगों तक पहुँचती है।", forFarmers: "किसानों के लिए", forCustomers: "ग्राहकों के लिए", fairPricing: "निष्पक्ष, पारदर्शी दाम", zeroMiddlemen: "कोई बिचौलिया नहीं", aiListing: "AI लिस्टिंग में मदद", harvestFresh: "कटाई की तारीख जानें", lowerPrices: "कम दाम में ताज़ा खाना", localDiscovery: "पास के खेत खोजें",
     aboutTitle: "आपकी उपज के पीछे के लोग।", aboutSub: "हम स्थानीय खेतों और उन्हें पोषण देने वाले घरों के बीच भरोसे का पुल बना रहे हैं।", ourMission: "हमारा मिशन", missionText: "किसान डायरेक्ट का लक्ष्य खाद्य व्यापार को निष्पक्ष, पारदर्शी और स्थानीय बनाना है। किसानों को डिजिटल साधन और ग्राहकों को सीधा जुड़ाव देकर हम एक बेहतर भविष्य बना रहे हैं।", community: "समुदाय सबसे पहले", transparent: "पूरी पारदर्शिता", local: "स्थानीय जड़ों से जुड़ा",
@@ -123,7 +123,13 @@ function App() {
     methods: [],
   });
   const [role, setRole] = useState("customer");
-  const [authTab, setAuthTab] = useState("signup");
+  const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get("resetToken") || "");
+  const [passwordRecoveryView, setPasswordRecoveryView] = useState(() => (
+    new URLSearchParams(window.location.search).has("resetToken") ? "reset" : null
+  ));
+  const [authTab, setAuthTab] = useState(() => (
+    new URLSearchParams(window.location.search).has("resetToken") ? "login" : "signup"
+  ));
   const [loginMethod, setLoginMethod] = useState("email");
   const [locationOpen, setLocationOpen] = useState(false);
   const [locationEnabled, setLocationEnabled] = useState(false);
@@ -140,6 +146,8 @@ function App() {
   const [chatInput, setChatInput] = useState("");
   const [messages, setMessages] = useState([]);
   const [supportRole, setSupportRole] = useState("Customer");
+  const [supportInfo, setSupportInfo] = useState({ email: "", phone: "" });
+  const [supportInfoError, setSupportInfoError] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [marketListings, setMarketListings] = useState([]);
   const [marketLoadError, setMarketLoadError] = useState("");
@@ -173,6 +181,11 @@ function App() {
       }
     }).catch((error) => {
       if (active) setMarketLoadError(error.message);
+    });
+    api.get("/public-config").then((config) => {
+      if (active) setSupportInfo(config);
+    }).catch((error) => {
+      if (active) setSupportInfoError(error.message);
     });
     if (session?.token) {
       api.get("/auth/me").then(({ user }) => {
@@ -236,8 +249,9 @@ function App() {
   const handleOtp = async () => {
     const inputId = authTab === "signup" ? "signup-phone" : "login-contact";
     const phone = document.getElementById(inputId)?.value.replace(/\D/g, "").slice(-10);
+    const purpose = authTab === "signup" ? "signup" : "login";
     try {
-      await api.post("/auth/send-otp", { phone });
+      await api.post("/auth/send-otp", { phone, purpose });
       setOtpSent(true);
       setOtpVerified(false);
       setAuthMessage(t.otpSent);
@@ -249,8 +263,9 @@ function App() {
   const verifyOtp = async () => {
     const inputId = authTab === "signup" ? "signup-phone" : "login-contact";
     const phone = document.getElementById(inputId)?.value.replace(/\D/g, "").slice(-10);
+    const purpose = authTab === "signup" ? "signup" : "login";
     try {
-      await api.post("/auth/verify-otp", { phone, otp });
+      await api.post("/auth/verify-otp", { phone, otp, purpose });
       setOtpVerified(true);
       setAuthMessage(t.otpVerified);
     } catch (error) {
@@ -329,12 +344,53 @@ function App() {
     }
   };
 
-  const enterDemo = async (nextRole) => {
+  const clearResetTokenFromUrl = () => {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("resetToken");
+    window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+  };
+
+  const leavePasswordRecovery = () => {
+    setPasswordRecoveryView(null);
+    setResetToken("");
+    setAuthMessage("");
+    clearResetTokenFromUrl();
+  };
+
+  const handleForgotPassword = async (event) => {
+    event.preventDefault();
+    const email = String(new FormData(event.currentTarget).get("recoveryEmail") || "").trim();
     setAuthBusy(true);
+    setAuthMessage("");
     try {
-      const email = nextRole === "farmer" ? "dev.farmer@kisandirect.demo" : "arjun.customer@kisandirect.demo";
-      const { token, user } = await api.post("/auth/login", { email, password: "Demo123!", role: nextRole });
-      enterSession({ token, user });
+      const result = await api.post("/auth/forgot-password", { email });
+      setAuthMessage(result.message);
+    } catch (error) {
+      setAuthMessage(error.message);
+    } finally {
+      setAuthBusy(false);
+    }
+  };
+
+  const handlePasswordReset = async (event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const password = String(data.get("newPassword") || "");
+    if (password !== data.get("confirmPassword")) {
+      setAuthMessage(t.passwordsDontMatch);
+      return;
+    }
+    setAuthBusy(true);
+    setAuthMessage("");
+    try {
+      const result = await api.post("/auth/reset-password", { token: resetToken, password });
+      logout();
+      setPasswordRecoveryView(null);
+      setResetToken("");
+      clearResetTokenFromUrl();
+      setAuthTab("login");
+      setLoginMethod("email");
+      setAuthMessage(result.message);
     } catch (error) {
       setAuthMessage(error.message);
     } finally {
@@ -428,7 +484,7 @@ function App() {
       window.alert(error.message);
     }
   };
-  if (workspace && session?.user) return <Workspace role={workspace} user={session.user} language={language} onLanguageChange={setLanguage} paymentDetails={paymentDetails} setPaymentDetails={setPaymentDetails} onLogout={logout} onDeleteAccount={deleteAccount} />;
+  if (workspace && session?.user && !resetToken) return <Workspace role={workspace} user={session.user} language={language} onLanguageChange={setLanguage} paymentDetails={paymentDetails} setPaymentDetails={setPaymentDetails} onLogout={logout} onDeleteAccount={deleteAccount} />;
 
   return <Localized language={language}><div id="top" className="min-h-screen bg-cream">
     <header className="sticky top-0 z-40 border-b border-stone-200/70 bg-white/90 backdrop-blur-xl">
@@ -486,28 +542,34 @@ function App() {
 
           <div id="auth-card" className="mx-auto w-full max-w-[500px] scroll-mt-24 rounded-[26px] border border-stone-200/80 bg-white p-5 shadow-[0_24px_70px_-35px_rgba(15,80,40,.35)] sm:p-7">
             <div className="mb-5 flex items-start justify-between gap-3">
-              <div><h2 className="font-display text-xl font-extrabold tracking-tight text-stone-900">{authTab === "login" ? t.welcomeBack : t.authTitle}</h2><p className="mt-1 text-xs text-stone-500">{t.authSub}</p></div>
+              <div><h2 className="font-display text-xl font-extrabold tracking-tight text-stone-900">{passwordRecoveryView === "request" ? t.forgotPassword : passwordRecoveryView === "reset" ? t.resetPassword : authTab === "login" ? t.welcomeBack : t.authTitle}</h2><p className="mt-1 text-xs text-stone-500">{passwordRecoveryView === "request" ? t.resetEmailInstructions : passwordRecoveryView === "reset" ? t.resetPasswordInstructions : t.authSub}</p></div>
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700"><Sprout size={21} /></div>
             </div>
             <div className="grid grid-cols-2 rounded-xl bg-stone-100 p-1">
-              <button onClick={() => { setAuthTab("login"); setLoginMethod("email"); setOtpSent(false); setOtpVerified(false); setAuthMessage(""); }} className={`rounded-lg py-2.5 text-sm font-bold transition ${authTab === "login" ? "bg-white text-emerald-800 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}>{t.login}</button>
-              <button onClick={() => { setAuthTab("signup"); setOtpSent(false); setOtpVerified(false); setAuthMessage(""); }} className={`rounded-lg py-2.5 text-sm font-bold transition ${authTab === "signup" ? "bg-white text-emerald-800 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}>{t.signup}</button>
+              <button onClick={() => { leavePasswordRecovery(); setAuthTab("login"); setLoginMethod("email"); setOtpSent(false); setOtpVerified(false); setAuthMessage(""); }} className={`rounded-lg py-2.5 text-sm font-bold transition ${authTab === "login" ? "bg-white text-emerald-800 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}>{t.login}</button>
+              <button onClick={() => { leavePasswordRecovery(); setAuthTab("signup"); setOtpSent(false); setOtpVerified(false); setAuthMessage(""); }} className={`rounded-lg py-2.5 text-sm font-bold transition ${authTab === "signup" ? "bg-white text-emerald-800 shadow-sm" : "text-stone-500 hover:text-stone-800"}`}>{t.signup}</button>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-2">
+            {!passwordRecoveryView && <div className="mt-4 grid grid-cols-2 gap-2">
               <button onClick={() => setRole("customer")} className={`flex items-center justify-center gap-2 rounded-xl border px-2 py-2.5 text-xs font-bold transition ${role === "customer" ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-stone-200 text-stone-500 hover:border-stone-300"}`}><UserRound size={15} />{t.customer} <span className="font-medium opacity-70">({t.buyer})</span></button>
               <button onClick={() => setRole("farmer")} className={`flex items-center justify-center gap-2 rounded-xl border px-2 py-2.5 text-xs font-bold transition ${role === "farmer" ? "border-emerald-600 bg-emerald-50 text-emerald-800" : "border-stone-200 text-stone-500 hover:border-stone-300"}`}><Sprout size={15} />{t.farmer} <span className="font-medium opacity-70">({t.seller})</span></button>
-            </div>
+            </div>}
 
-            <form onSubmit={handleAuthSubmit} className="mt-5 space-y-3.5">
-              {authTab === "signup" ? <>
+            <form onSubmit={passwordRecoveryView === "request" ? handleForgotPassword : passwordRecoveryView === "reset" ? handlePasswordReset : handleAuthSubmit} className="mt-5 space-y-3.5">
+              {passwordRecoveryView === "request" ? <>
+                <div><label className="label" htmlFor="recovery-email">{t.email}</label><input id="recovery-email" name="recoveryEmail" type="email" autoComplete="email" className="field" required /></div>
+              </> : passwordRecoveryView === "reset" ? <>
+                <div><label className="label" htmlFor="new-password">{t.newPassword}</label><input id="new-password" name="newPassword" type="password" autoComplete="new-password" minLength="8" className="field" required /></div>
+                <div><label className="label" htmlFor="confirm-new-password">{t.confirmPassword}</label><input id="confirm-new-password" name="confirmPassword" type="password" autoComplete="new-password" minLength="8" className="field" required /></div>
+              </> : authTab === "signup" ? <>
                 <div className="grid grid-cols-2 gap-3">
                   <div><label className="label" htmlFor="full-name">{t.name}</label><input id="full-name" name="name" className="field" placeholder={t.name} required /></div>
                   <div><label className="label" htmlFor="age">{t.age}</label><input id="age" name="age" type="number" min="18" max="120" className="field" placeholder="18+" required /><p className="mt-1 text-[10px] text-stone-400">{t.ageError}</p></div>
                 </div>
-                <div><label className="label" htmlFor="signup-email">{t.email}</label><input id="signup-email" name="email" type="email" className="field" placeholder="you@example.com" required /></div>
+                <div><label className="label" htmlFor="signup-email">{t.email}</label><input id="signup-email" name="email" type="email" className="field" title="Enter a valid email address using a real, reachable domain." required /><p className="mt-1 text-[10px] text-stone-500">Use an email address with a real, reachable domain.</p></div>
                 <div>
                   <label className="label" htmlFor="signup-phone">{t.phone}</label>
-                  <div className="flex gap-2"><div className="field flex max-w-[90px] items-center gap-1.5 text-stone-500">🇮🇳 <span>+91</span></div><input id="signup-phone" name="phone" type="tel" inputMode="numeric" pattern="[0-9]{10}" className="field min-w-0 flex-1" placeholder="98765 43210" required /><button type="button" onClick={handleOtp} className="shrink-0 rounded-xl bg-amber-100 px-3 text-xs font-bold text-amber-800 transition hover:bg-amber-200">{t.sendOtp}</button></div>
+                  <div className="flex gap-2"><div className="field flex max-w-[90px] items-center gap-1.5 text-stone-500">🇮🇳 <span>+91</span></div><input id="signup-phone" name="phone" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number beginning with 6–9." className="field min-w-0 flex-1" placeholder="98765 43210" required /><button type="button" onClick={handleOtp} className="shrink-0 rounded-xl bg-amber-100 px-3 text-xs font-bold text-amber-800 transition hover:bg-amber-200">{t.sendOtp}</button></div>
+                  <p className="mt-1 text-[10px] text-stone-500">Use a valid 10-digit Indian mobile number beginning with 6–9.</p>
                   {otpSent && <div className="mt-2 flex gap-2"><input aria-label="6-digit OTP" inputMode="numeric" maxLength="6" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} className="field tracking-[.3em]" placeholder="• • • • • •" /><button type="button" onClick={verifyOtp} className={`shrink-0 rounded-xl px-3 text-xs font-bold ${otpVerified ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-700 hover:bg-stone-200"}`}>{otpVerified ? <span className="flex items-center gap-1"><Check size={14} />{t.otpVerified}</span> : t.verifyOtp}</button></div>}
                   {otpSent && <p className="mt-1 text-[10px] text-emerald-700">{t.otpSent}</p>}
                 </div>
@@ -530,22 +592,18 @@ function App() {
                   <button type="button" onClick={() => { setLoginMethod("email"); setOtpSent(false); setOtpVerified(false); setAuthMessage(""); }} className={`rounded-lg py-2 text-[10px] font-bold transition ${loginMethod === "email" ? "bg-white text-emerald-800 shadow-sm" : "text-stone-500"}`}>{t.loginWithEmail}</button>
                   <button type="button" onClick={() => { setLoginMethod("phone"); setOtpSent(false); setOtpVerified(false); setAuthMessage(""); }} className={`rounded-lg py-2 text-[10px] font-bold transition ${loginMethod === "phone" ? "bg-white text-emerald-800 shadow-sm" : "text-stone-500"}`}>{t.loginWithPhone}</button>
                 </div>
-                <div><label className="label" htmlFor="login-contact">{loginMethod === "phone" ? t.phone : t.email}</label><input id="login-contact" name="loginContact" type={loginMethod === "phone" ? "tel" : "email"} inputMode={loginMethod === "phone" ? "numeric" : undefined} pattern={loginMethod === "phone" ? "[0-9]{10}" : undefined} className="field" placeholder={loginMethod === "phone" ? "+91 98765 43210" : "you@example.com"} required /></div>
-                {loginMethod === "email" ? <div><label className="label" htmlFor="login-password">{t.password}</label><input id="login-password" name="loginPassword" type="password" minLength="8" className="field" placeholder="••••••••" required /></div> : <>
+                <div><label className="label" htmlFor="login-contact">{loginMethod === "phone" ? t.phone : t.email}</label><input id="login-contact" name="loginContact" type={loginMethod === "phone" ? "tel" : "email"} inputMode={loginMethod === "phone" ? "numeric" : undefined} pattern={loginMethod === "phone" ? "[6-9][0-9]{9}" : undefined} className="field" required /></div>
+                {loginMethod === "email" ? <>
+                  <div><label className="label" htmlFor="login-password">{t.password}</label><input id="login-password" name="loginPassword" type="password" minLength="8" className="field" placeholder="••••••••" required /></div>
+                  <button type="button" onClick={() => { setPasswordRecoveryView("request"); setAuthMessage(""); }} className="text-xs font-semibold text-emerald-800 hover:underline">{t.forgotPassword}</button>
+                </> : <>
                   {!otpSent ? <button type="button" onClick={handleOtp} className="w-full rounded-xl border border-stone-200 py-2.5 text-xs font-bold text-stone-700 transition hover:border-emerald-300 hover:bg-emerald-50">{t.sendOtp}</button> : <div className="space-y-2"><div className="flex gap-2"><input aria-label="Login OTP" inputMode="numeric" maxLength="6" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} className="field tracking-[.3em]" placeholder="• • • • • •" /><button type="button" onClick={verifyOtp} className={`shrink-0 rounded-xl px-3 text-xs font-bold ${otpVerified ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-700"}`}>{otpVerified ? <span className="flex items-center gap-1"><Check size={14} />{t.otpVerified}</span> : t.verifyOtp}</button></div><p className="text-[10px] text-emerald-700">{t.otpSent}</p></div>}
                 </>}
               </>}
-              {authMessage && <p role="status" className={`rounded-lg px-3 py-2 text-xs font-semibold ${authMessage.includes("18") || authMessage.includes("Enter") || authMessage.includes("invalid") || authMessage.includes("required") ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>{authMessage}</p>}
-              <button disabled={authBusy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/10 transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">{authBusy ? "Please wait…" : authTab === "signup" ? t.createAccount : t.continue}<ArrowRight size={16} /></button>
-              <div className="rounded-xl border border-dashed border-stone-200 bg-stone-50 p-3">
-                <p className="text-center text-[10px] font-bold uppercase tracking-wider text-stone-500">Quick demo access</p>
-                <p className="mt-1 text-center text-[10px] text-stone-500">Demo password: <strong>Demo123!</strong></p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  <button disabled={authBusy} type="button" onClick={() => enterDemo("customer")} className="rounded-lg border border-stone-200 bg-white px-2 py-2 text-[10px] font-bold text-stone-700 transition hover:border-emerald-300 hover:text-emerald-800 disabled:opacity-60">Arjun Singh · Customer</button>
-                  <button disabled={authBusy} type="button" onClick={() => enterDemo("farmer")} className="rounded-lg bg-emerald-700 px-2 py-2 text-[10px] font-bold text-white transition hover:bg-emerald-800 disabled:opacity-60">Dev Hilltop · Farmer</button>
-                </div>
-              </div>
-              <p className="text-center text-[10px] leading-4 text-stone-400">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
+              {passwordRecoveryView && <button type="button" onClick={leavePasswordRecovery} className="text-xs font-semibold text-stone-600 hover:text-emerald-800">{t.backToLogin}</button>}
+              {authMessage && <p role="status" className={`rounded-lg px-3 py-2 text-xs font-semibold ${authMessage.includes("18") || authMessage.includes("Enter") || authMessage.includes("invalid") || authMessage.includes("required") || authMessage.includes("unavailable") || authMessage.includes("could not") || authMessage.includes("not match") || authMessage.includes("must contain") || authMessage === t.passwordsDontMatch ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>{authMessage}</p>}
+              <button disabled={authBusy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/10 transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">{authBusy ? "Please wait…" : passwordRecoveryView === "request" ? t.sendResetLink : passwordRecoveryView === "reset" ? t.changePassword : authTab === "signup" ? t.createAccount : t.continue}<ArrowRight size={16} /></button>
+              {!passwordRecoveryView && <p className="text-center text-[10px] leading-4 text-stone-400">By continuing, you agree to our Terms of Service and Privacy Policy.</p>}
             </form>
           </div>
         </div>
@@ -637,8 +695,9 @@ function App() {
             <div className="flex flex-col justify-between rounded-3xl bg-emerald-800 p-6 text-white sm:p-8">
               <div><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-emerald-100"><MessageCircle size={23} /></span><h3 className="mt-5 font-display text-2xl font-extrabold">Here for every harvest.</h3><p className="mt-2 text-sm leading-6 text-emerald-100/70">Our regional support team understands your local market and is ready to listen.</p></div>
               <div className="mt-8 space-y-5">
-                <div className="flex gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><Mic2 size={16} /></span><div><p className="text-[10px] font-semibold text-emerald-200">{t.helpline}</p><a href="tel:+918001234567" className="mt-1 block text-sm font-bold hover:text-amber-200">+91 800 123 4567</a></div></div>
-                <div className="flex gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><Send size={16} /></span><div><p className="text-[10px] font-semibold text-emerald-200">{t.supportEmail}</p><a href="mailto:hello@kisandirect.in" className="mt-1 block text-sm font-bold hover:text-amber-200">hello@kisandirect.in</a></div></div>
+                {supportInfo.phone && <div className="flex gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><Mic2 size={16} /></span><div><p className="text-[10px] font-semibold text-emerald-200">{t.helpline}</p><a href={`tel:${supportInfo.phone}`} className="mt-1 block text-sm font-bold hover:text-amber-200">{supportInfo.phone}</a></div></div>}
+                {supportInfo.email && <div className="flex gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><Send size={16} /></span><div><p className="text-[10px] font-semibold text-emerald-200">{t.supportEmail}</p><a href={`mailto:${supportInfo.email}`} className="mt-1 block text-sm font-bold hover:text-amber-200">{supportInfo.email}</a></div></div>}
+                {supportInfoError && <p className="text-xs text-amber-200">Support contact details are unavailable: {supportInfoError}</p>}
                 <div className="flex gap-3"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><Clock3 size={16} /></span><div><p className="text-[10px] font-semibold text-emerald-200">{t.supportHours}</p><p className="mt-1 text-sm font-bold">Mon – Sat · 8:00 AM – 6:00 PM IST</p></div></div>
               </div>
             </div>
@@ -647,7 +706,7 @@ function App() {
               <div className="mt-6 grid gap-4 sm:grid-cols-2">
                 <div><label className="label" htmlFor="support-role">{t.yourRole}</label><select id="support-role" value={supportRole} onChange={(event) => setSupportRole(event.target.value)} className="field"><option>Customer</option><option>Farmer</option></select></div>
                 <div><label className="label" htmlFor="issue-category">{t.issueCategory}</label><select id="issue-category" name="issueCategory" required defaultValue="" className="field"><option value="" disabled>{t.chooseIssue}</option>{issueKeys.map((key) => <option key={key}>{t[key]}</option>)}</select></div>
-                <div><label className="label" htmlFor="support-contact">Email or phone</label><input id="support-contact" name="contactInfo" required className="field" placeholder="you@example.com" /></div>
+                <div><label className="label" htmlFor="support-contact">Email or phone</label><input id="support-contact" name="contactInfo" required className="field" placeholder="Email address or phone number" /></div>
                 <div className="sm:col-span-2"><label className="label" htmlFor="issue-description">{t.description}</label><textarea id="issue-description" name="description" required minLength="10" rows="4" className="field resize-y" placeholder={language === "kn" ? "ನಿಮ್ಮ ಸಮಸ್ಯೆಯನ್ನು ವಿವರಿಸಿ…" : language === "hi" ? "अपनी समस्या के बारे में बताएँ…" : "Describe what happened and how we can help…"}></textarea></div>
               </div>
               <button type="submit" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 py-3 text-sm font-bold text-white transition hover:bg-emerald-800 sm:w-auto">{t.submitIssue}<ArrowRight size={16} /></button>

@@ -12,7 +12,11 @@ const router = Router();
 
 router.post("/orders", authenticate, requireRole("customer"), async (req, res) => {
   const requested = Array.isArray(req.body.items) ? req.body.items : [];
+  const paymentMethod = String(req.body.paymentMethod || "");
   if (!requested.length) return res.status(400).json({ message: "Add at least one product to your order." });
+  if (!["upi", "cash_on_delivery"].includes(paymentMethod)) {
+    return res.status(400).json({ message: "Choose a payment method enabled by the seller." });
+  }
   const normalized = [];
   for (const item of requested) {
     if (!mongoose.isValidObjectId(item.productId) || !Number.isFinite(Number(item.quantity)) || Number(item.quantity) <= 0) {
@@ -58,11 +62,17 @@ router.post("/orders", authenticate, requireRole("customer"), async (req, res) =
         await Product.updateOne({ _id: product._id }, { $set: { isSoldOut: true } });
       }
     }
+    const sellers = await User.find({ _id: { $in: [...groups.values()].map((group) => group.farmerId) } })
+      .select("paymentDetails.enabledMethods").lean();
+    const sellerMethods = new Map(sellers.map((seller) => [String(seller._id), seller.paymentDetails?.enabledMethods || []]));
+    if ([...groups.keys()].some((farmerId) => !sellerMethods.get(farmerId)?.includes(paymentMethod))) {
+      throw Object.assign(new Error("The selected payment method is not enabled by every seller in this order."), { status: 400 });
+    }
     const orders = [];
     for (const group of groups.values()) {
       const order = await Order.create({
         customerId: req.user._id, customerName: req.user.fullName, ...group,
-        grandTotal: group.subtotal - group.discountTotal,
+        grandTotal: group.subtotal - group.discountTotal, paymentMethod,
       });
       orders.push(order);
       createdOrderIds.push(order._id);
@@ -149,9 +159,10 @@ router.put("/seller/payment-details", authenticate, requireRole("farmer"), image
       return res.status(400).json({ message: "enabledMethods must be a valid list." });
     }
   }
-  const methods = Array.isArray(submittedMethods)
-    ? submittedMethods.filter((method) => ["upi", "netbanking", "card"].includes(method))
-    : [];
+  const methods = submittedMethods ?? [];
+  if (!Array.isArray(methods) || methods.some((method) => !["upi", "cash_on_delivery"].includes(method))) {
+    return res.status(400).json({ message: "Choose only UPI or cash on delivery as a payment method." });
+  }
   const paymentDetails = {
     accountHolder: String(req.body.accountHolder || "").trim(),
     bankAccount: String(req.body.bankAccount || "").trim(),
@@ -159,6 +170,9 @@ router.put("/seller/payment-details", authenticate, requireRole("farmer"), image
     upiId: String(req.body.upiId || "").trim().toLowerCase(),
     enabledMethods: methods,
   };
+  if (methods.includes("upi") && !/^[a-z0-9._-]{2,256}@[a-z0-9.-]{2,64}$/i.test(paymentDetails.upiId)) {
+    return res.status(400).json({ message: "Enter a valid UPI ID before enabling UPI payments." });
+  }
   if (req.file) paymentDetails.qrCodeBase64 = imageDataUrl(req.file);
   if (req.body.removeQrCode === "true") paymentDetails.qrCodeBase64 = "";
   req.user.paymentDetails = { ...req.user.paymentDetails?.toObject?.(), ...paymentDetails };

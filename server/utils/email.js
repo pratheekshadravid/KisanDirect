@@ -1,0 +1,56 @@
+import nodemailer from "nodemailer";
+
+export function getSmtpConfigError() {
+  const missing = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_FROM"]
+    .filter((key) => !String(process.env[key] || "").trim());
+  if (!String(process.env.SMTP_PASS || process.env.SMTP_PASSWORD || "").trim()) missing.push("SMTP_PASS");
+  if (missing.length) return `Missing SMTP settings: ${missing.join(", ")}.`;
+
+  const port = Number(process.env.SMTP_PORT);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return "SMTP_PORT must be a valid TCP port.";
+  const secure = String(process.env.SMTP_SECURE || "").trim().toLowerCase();
+  if (secure && !["true", "false"].includes(secure)) {
+    return "SMTP_SECURE must be true or false.";
+  }
+  return "";
+}
+
+export function isSmtpConfigured() {
+  return !getSmtpConfigError();
+}
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    "\"": "&quot;",
+    "'": "&#39;",
+  })[character]);
+}
+
+export async function sendPasswordResetEmail({ email, fullName, resetUrl }) {
+  const configError = getSmtpConfigError();
+  if (configError) throw new Error(configError);
+  const secureValue = String(process.env.SMTP_SECURE || "").trim().toLowerCase();
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT),
+    secure: secureValue ? secureValue === "true" : Number(process.env.SMTP_PORT) === 465,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS || process.env.SMTP_PASSWORD,
+    },
+  });
+  const safeName = escapeHtml(fullName);
+  const safeUrl = escapeHtml(resetUrl);
+
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM,
+    to: email,
+    subject: "Reset your KisanDirect password",
+    text: `Hello ${fullName},\n\nUse this link to reset your KisanDirect password. It expires in 30 minutes:\n${resetUrl}\n\nIf you did not request this, you can ignore this email.`,
+    html: `<p>Hello ${safeName},</p><p>Use the link below to reset your KisanDirect password. It expires in 30 minutes.</p><p><a href="${safeUrl}">Reset password</a></p><p>If you did not request this, you can ignore this email.</p>`,
+  });
+}
