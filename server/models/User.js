@@ -31,6 +31,7 @@ const userSchema = new mongoose.Schema({
   tokenVersion: { type: Number, default: 0, min: 0 },
   age: { type: Number, min: 18, max: 120 },
   role: { type: String, required: true, enum: ["farmer", "customer"] },
+  isEmailVerified: { type: Boolean, default: false },
   isPhoneVerified: { type: Boolean, default: false },
   location: { type: locationSchema, default: () => ({}) },
   farmName: { type: String, trim: true },

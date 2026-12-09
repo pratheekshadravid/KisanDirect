@@ -29,12 +29,12 @@ function escapeHtml(value) {
   })[character]);
 }
 
-export async function sendPasswordResetEmail({ email, fullName, resetUrl }) {
+function createSmtpTransporter() {
   const configError = getSmtpConfigError();
   if (configError) throw new Error(configError);
   const secureValue = String(process.env.SMTP_SECURE || "").trim().toLowerCase();
 
-  const transporter = nodemailer.createTransport({
+  return nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: Number(process.env.SMTP_PORT),
     secure: secureValue ? secureValue === "true" : Number(process.env.SMTP_PORT) === 465,
@@ -43,6 +43,21 @@ export async function sendPasswordResetEmail({ email, fullName, resetUrl }) {
       pass: process.env.SMTP_PASS || process.env.SMTP_PASSWORD,
     },
   });
+}
+
+export async function sendEmailOtp({ email, code }) {
+  const transporter = createSmtpTransporter();
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM,
+    to: email,
+    subject: "Your KisanDirect verification code",
+    text: `Your KisanDirect verification code is ${code}. It expires in 5 minutes. If you did not request this code, you can ignore this email.`,
+    html: `<p>Your KisanDirect verification code is:</p><p style="font-size:24px;font-weight:bold;letter-spacing:6px">${escapeHtml(code)}</p><p>It expires in 5 minutes. If you did not request this code, you can ignore this email.</p>`,
+  });
+}
+
+export async function sendPasswordResetEmail({ email, fullName, resetUrl }) {
+  const transporter = createSmtpTransporter();
   const safeName = escapeHtml(fullName);
   const safeUrl = escapeHtml(resetUrl);
 

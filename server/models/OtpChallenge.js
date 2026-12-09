@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 
 const otpChallengeSchema = new mongoose.Schema({
   _id: { type: String },
-  phone: { type: String, required: true },
+  channel: { type: String, required: true, enum: ["email", "phone"] },
+  recipient: { type: String, required: true },
   purpose: { type: String, required: true, enum: ["signup", "login"] },
   codeHash: { type: String, required: true, select: false },
   attempts: { type: Number, required: true, default: 0, min: 0, max: 5 },

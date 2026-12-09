@@ -10,7 +10,7 @@ import AdvanceBooking from "../models/AdvanceBooking.js";
 import Notification from "../models/Notification.js";
 import { authenticate, publicUser } from "../middleware/auth.js";
 import { emailHasValidDomain, isValidEmailSyntax, normalizeIndianPhone } from "../utils/validation.js";
-import { getSmtpConfigError, sendPasswordResetEmail } from "../utils/email.js";
+import { getSmtpConfigError, sendEmailOtp, sendPasswordResetEmail } from "../utils/email.js";
 import { getSmsConfigError, sendOtpSms } from "../utils/sms.js";
 import { recipientRestrictionError } from "../utils/recipients.js";
 
@@ -40,13 +40,13 @@ function genericResetMessage(res) {
   return res.json({ message: "If an account exists for that email, a password reset link will be sent." });
 }
 
-function otpChallengeId(phone, purpose) {
-  return `${phone}:${purpose}`;
+function otpChallengeId(channel, recipient, purpose) {
+  return `${channel}:${recipient}:${purpose}`;
 }
 
-function hashOtp(phone, purpose, otp) {
+function hashOtp(channel, recipient, purpose, otp) {
   return createHmac("sha256", process.env.JWT_SECRET)
-    .update(`${phone}:${purpose}:${otp}`)
+    .update(`${channel}:${recipient}:${purpose}:${otp}`)
     .digest("hex");
 }
 
@@ -56,12 +56,12 @@ function hashesMatch(expected, actual) {
   return expectedBuffer.length === actualBuffer.length && timingSafeEqual(expectedBuffer, actualBuffer);
 }
 
-async function checkOtp(phone, purpose, otp) {
-  const id = otpChallengeId(phone, purpose);
+async function checkOtp(channel, recipient, purpose, otp) {
+  const id = otpChallengeId(channel, recipient, purpose);
   const saved = await OtpChallenge.findById(id).select("+codeHash");
   if (!saved || saved.expiresAt <= new Date() || saved.attempts >= MAX_OTP_ATTEMPTS) return null;
 
-  if (!hashesMatch(saved.codeHash, hashOtp(phone, purpose, String(otp || "")))) {
+  if (!hashesMatch(saved.codeHash, hashOtp(channel, recipient, purpose, String(otp || "")))) {
     await OtpChallenge.updateOne(
       { _id: id, codeHash: saved.codeHash, attempts: { $lt: MAX_OTP_ATTEMPTS } },
       { $inc: { attempts: 1 } },
@@ -71,8 +71,8 @@ async function checkOtp(phone, purpose, otp) {
   return saved;
 }
 
-async function consumeOtp(phone, purpose, otp) {
-  const saved = await checkOtp(phone, purpose, otp);
+async function consumeOtp(channel, recipient, purpose, otp) {
+  const saved = await checkOtp(channel, recipient, purpose, otp);
   if (!saved) return false;
   const result = await OtpChallenge.deleteOne({
     _id: saved._id,
@@ -83,15 +83,102 @@ async function consumeOtp(phone, purpose, otp) {
   return result.deletedCount === 1;
 }
 
+async function sendOtpChallenge({ channel, recipient, purpose, deliver, res }) {
+  const code = String(randomInt(100000, 1000000));
+  const now = new Date();
+  const challengeId = otpChallengeId(channel, recipient, purpose);
+  const codeHash = hashOtp(channel, recipient, purpose, code);
+  try {
+    await OtpChallenge.findOneAndUpdate({
+      _id: challengeId,
+      $or: [
+        { sentAt: { $lte: new Date(now.getTime() - OTP_COOLDOWN_MS) } },
+        { sentAt: { $exists: false } },
+      ],
+    }, {
+      $set: {
+        channel,
+        recipient,
+        purpose,
+        codeHash,
+        attempts: 0,
+        sentAt: now,
+        expiresAt: new Date(now.getTime() + OTP_TTL_MS),
+      },
+    }, { new: true, upsert: true, setDefaultsOnInsert: true });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(429).json({ message: "Wait one minute before requesting another verification code." });
+    }
+    throw error;
+  }
+
+  try {
+    await deliver(code);
+  } catch (error) {
+    await OtpChallenge.deleteOne({ _id: challengeId, codeHash });
+    console.error(`[KisanDirect ${channel} OTP delivery failed]`, error.message);
+    return res.status(502).json({
+      code: channel === "email" ? "SMTP_DELIVERY_FAILED" : "SMS_DELIVERY_FAILED",
+      message: channel === "email"
+        ? "We could not send the verification email. Check SMTP credentials, sender settings, and provider availability."
+        : "We could not send the verification code. Check SMS provider credentials and delivery settings.",
+    });
+  }
+  return res.json({ message: "Verification code sent.", expiresInSeconds: OTP_TTL_MS / 1000 });
+}
+
 router.post("/verify-otp", async (req, res) => {
   const phone = normalizeIndianPhone(req.body.phone);
   const purpose = String(req.body.purpose || "signup");
   if (!phone) return res.status(400).json({ message: "Enter a valid Indian mobile number." });
   if (!["signup", "login"].includes(purpose)) return res.status(400).json({ message: "Invalid verification purpose." });
-  if (!(await checkOtp(phone.e164, purpose, req.body.otp))) {
+  if (!(await checkOtp("phone", phone.e164, purpose, req.body.otp))) {
     return res.status(400).json({ message: "The verification code is invalid or expired." });
   }
   return res.json({ verified: true, message: "Phone number verified." });
+});
+
+router.post("/send-email-otp", async (req, res) => {
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const purpose = String(req.body.purpose || "signup");
+  if (!isValidEmailSyntax(email)) return res.status(400).json({ message: "Enter a valid email address." });
+  if (!["signup", "login"].includes(purpose)) return res.status(400).json({ message: "Invalid verification purpose." });
+  if (purpose === "signup" && !(await emailHasValidDomain(email))) {
+    return res.status(400).json({ message: "Enter a valid email address with a real, reachable domain." });
+  }
+
+  const restrictionError = recipientRestrictionError("email", email);
+  if (restrictionError) return res.status(restrictionError.status).json({ message: restrictionError.message });
+  const smtpError = getSmtpConfigError();
+  if (smtpError) {
+    return res.status(503).json({
+      code: "SMTP_NOT_CONFIGURED",
+      message: `Email verification is unavailable. ${smtpError}`,
+    });
+  }
+  if (purpose === "login" && !(await User.exists({ email }))) {
+    return res.json({ message: "Verification code sent.", expiresInSeconds: OTP_TTL_MS / 1000 });
+  }
+
+  return sendOtpChallenge({
+    channel: "email",
+    recipient: email,
+    purpose,
+    deliver: (code) => sendEmailOtp({ email, code }),
+    res,
+  });
+});
+
+router.post("/verify-email-otp", async (req, res) => {
+  const email = String(req.body.email || "").trim().toLowerCase();
+  const purpose = String(req.body.purpose || "signup");
+  if (!isValidEmailSyntax(email)) return res.status(400).json({ message: "Enter a valid email address." });
+  if (!["signup", "login"].includes(purpose)) return res.status(400).json({ message: "Invalid verification purpose." });
+  if (!(await checkOtp("email", email, purpose, req.body.otp))) {
+    return res.status(400).json({ message: "The verification code is invalid or expired." });
+  }
+  return res.json({ verified: true, message: "Email address verified." });
 });
 
 router.get("/me", authenticate, (req, res) => res.json({ user: publicUser(req.user) }));
@@ -198,51 +285,18 @@ router.post("/send-otp", async (req, res) => {
       message: `Phone verification is unavailable. ${smsError}`,
     });
   }
-
-  const code = String(randomInt(100000, 1000000));
-  const now = new Date();
-  const challengeId = otpChallengeId(phone.e164, purpose);
-  const codeHash = hashOtp(phone.e164, purpose, code);
-  try {
-    await OtpChallenge.findOneAndUpdate({
-      _id: challengeId,
-      $or: [
-        { sentAt: { $lte: new Date(now.getTime() - OTP_COOLDOWN_MS) } },
-        { sentAt: { $exists: false } },
-      ],
-    }, {
-      $set: {
-        phone: phone.e164,
-        purpose,
-        codeHash,
-        attempts: 0,
-        sentAt: now,
-        expiresAt: new Date(now.getTime() + OTP_TTL_MS),
-      },
-    }, { new: true, upsert: true, setDefaultsOnInsert: true });
-  } catch (error) {
-    if (error.code === 11000) {
-      return res.status(429).json({ message: "Wait one minute before requesting another verification code." });
-    }
-    throw error;
-  }
-
-  try {
-    await sendOtpSms({ phoneE164: phone.e164, code });
-  } catch (error) {
-    await OtpChallenge.deleteOne({ _id: challengeId, codeHash });
-    console.error("[KisanDirect SMS OTP delivery failed]", error.message);
-    return res.status(502).json({
-      code: "SMS_DELIVERY_FAILED",
-      message: "We could not send the verification code. Check SMS provider credentials and delivery settings.",
-    });
-  }
-  return res.json({ message: "Verification code sent.", expiresInSeconds: OTP_TTL_MS / 1000 });
+  return sendOtpChallenge({
+    channel: "phone",
+    recipient: phone.e164,
+    purpose,
+    deliver: (code) => sendOtpSms({ phoneE164: phone.e164, code }),
+    res,
+  });
 });
 
 router.post("/register", async (req, res) => {
   const {
-    fullName, email, phone, password, age, role, otp, location,
+    fullName, email, phone, password, age, role, emailOtp, location,
     farmName, farmSizeAcres, primaryCrops, deliveryAddress, pincode, preferredCategories,
   } = req.body;
   const phoneDetails = normalizeIndianPhone(phone);
@@ -263,8 +317,8 @@ router.post("/register", async (req, res) => {
   if (String(password).length < 8) {
     return res.status(400).json({ message: "Password must contain at least 8 characters." });
   }
-  if (!(await consumeOtp(phoneDetails.e164, "signup", otp))) {
-    return res.status(400).json({ message: "The verification code is invalid or expired." });
+  if (!(await consumeOtp("email", normalizedEmail, "signup", emailOtp))) {
+    return res.status(400).json({ message: "The email verification code is invalid or expired." });
   }
   if (role === "farmer" && !farmName?.trim()) {
     return res.status(400).json({ message: "Farm name is required for farmer accounts." });
@@ -272,7 +326,8 @@ router.post("/register", async (req, res) => {
   try {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({
-      fullName, email: normalizedEmail, phone: normalizedPhone, passwordHash, age, role, isPhoneVerified: true, location,
+      fullName, email: normalizedEmail, phone: normalizedPhone, passwordHash, age, role,
+      isEmailVerified: true, isPhoneVerified: false, location,
       ...(role === "farmer" ? { farmName, farmSizeAcres, primaryCrops } : { deliveryAddress, pincode, preferredCategories }),
     });
     return res.status(201).json({ token: createToken(user), user: publicUser(user) });
@@ -284,23 +339,28 @@ router.post("/register", async (req, res) => {
 
 router.post("/login", async (req, res) => {
   const { email, phone, password, otp, role } = req.body;
-  if (!email && !phone) return res.status(400).json({ message: "Enter your email or phone number." });
+  if ((!email && !phone) || (email && phone)) return res.status(400).json({ message: "Enter either your email or phone number." });
+  if (email && password) return res.status(400).json({ message: "Sign in with email verification code or phone and password." });
+  if (phone && !password) return res.status(400).json({ message: "Enter your password to sign in with a phone number." });
   const phoneDetails = phone ? normalizeIndianPhone(phone) : null;
   if (phone && !phoneDetails) return res.status(400).json({ message: "Enter a valid Indian mobile number." });
-  const query = email ? { email: String(email).toLowerCase().trim() } : { phone: phoneDetails.nationalNumber };
+  const normalizedEmail = email ? String(email).trim().toLowerCase() : "";
+  if (email && !isValidEmailSyntax(normalizedEmail)) return res.status(400).json({ message: "Enter a valid email address." });
+  const query = email ? { email: normalizedEmail } : { phone: phoneDetails.nationalNumber };
   if (role && !["farmer", "customer"].includes(role)) return res.status(400).json({ message: "Invalid account role." });
   if (role) query.role = role;
   const user = await User.findOne(query).select("+passwordHash");
   if (!user) return res.status(401).json({ message: "The supplied sign-in details are incorrect." });
-  if (password) {
-    if (!(await bcrypt.compare(password, user.passwordHash))) {
+  if (email) {
+    if (!(await consumeOtp("email", normalizedEmail, "login", otp))) {
       return res.status(401).json({ message: "The supplied sign-in details are incorrect." });
     }
-  } else if (phone && otp && await consumeOtp(phoneDetails.e164, "login", otp)) {
-    user.isPhoneVerified = true;
-    await user.save();
-  } else {
-    return res.status(400).json({ message: "Provide a password or a valid phone verification code." });
+    if (!user.isEmailVerified) {
+      user.isEmailVerified = true;
+      await user.save();
+    }
+  } else if (!(await bcrypt.compare(password, user.passwordHash))) {
+    return res.status(401).json({ message: "The supplied sign-in details are incorrect." });
   }
   return res.json({ token: createToken(user), user: publicUser(user) });
 });

@@ -42,10 +42,10 @@ KisanDirect is a React marketplace with an Express/Mongoose API. Run the Vite cl
 
    For a production database, also pass `--confirm-production-reset`. Verify `MONGO_URI` points to the intended database before running; this operation is destructive.
 
-   Configure real outbound messaging in `server/.env` before using signup OTP or password reset:
+   Configure real outbound messaging in `server/.env` before using email OTP or password reset:
 
-   - Email: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`. `SMTP_SECURE` is optional (defaults to secure for port 465). For Gmail, use an app password.
-   - SMS: set `SMS_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_PHONE_NUMBER`, or set `SMS_PROVIDER=fast2sms` with `FAST2SMS_API_KEY`.
+   - Email: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and `SMTP_FROM`. `SMTP_SECURE` is optional (defaults to secure for port 465). For Gmail, use an app password. Signup and email-based login use email OTPs; password reset also uses SMTP.
+   - SMS: set `SMS_PROVIDER=twilio` with `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_PHONE_NUMBER`, or set `SMS_PROVIDER=fast2sms` with `FAST2SMS_API_KEY`. The app's phone login uses a password; SMS delivery remains available through the phone OTP API.
    - Optional test-recipient restriction: set `RESTRICT_TO_ALLOWED_RECIPIENTS=true` and configure both `ALLOWED_EMAIL_1/2` and `ALLOWED_PHONE_1/2`. When enabled, only those configured addresses and numbers can receive resets or OTPs.
 
    OTPs expire after five minutes, are stored as keyed hashes in MongoDB, and can be verified only a limited number of times. Indian mobile numbers may be entered with or without the `+91` country code. If a provider is missing or rejects a send, the API responds with a JSON error instead of logging OTPs to the terminal. Password-reset links expire after 30 minutes and can be used once.
@@ -66,7 +66,7 @@ KisanDirect is a React marketplace with an Express/Mongoose API. Run the Vite cl
 - The AI assistant uses `gemini-2.5-flash`; without `GEMINI_API_KEY`, its endpoint responds with a configuration error.
 - Sellers configure UPI and/or cash on delivery. UPI links can hand off to a compatible payment app, but this project does not verify or process payment; orders are recorded as pending and must not be treated as proof of payment.
 - The displayed remaining stock includes the current customer's basket and returns to the full available amount when items are removed. Stock is reserved server-side only when an order is submitted, so another customer's unsubmitted basket does not reserve inventory.
-- Signup checks email syntax and that the domain resolves, validates Indian mobile numbering ranges, and verifies phone ownership through SMS OTP.
+- Signup verifies email ownership through SMTP OTP and validates Indian mobile numbering ranges. Login supports email plus OTP or phone plus password.
 - Support email/phone shown in the contact section are read from `SUPPORT_EMAIL` and `SUPPORT_PHONE`; they are not hardcoded in the client.
 
 Build the client with `npm run build`.
