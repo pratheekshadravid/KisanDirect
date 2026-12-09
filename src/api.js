@@ -1,4 +1,4 @@
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const API_BASE = import.meta.env.VITE_API_URL || "https://kisandirect-api.onrender.com";
 const TOKEN_KEY = "kisandirect-token";
 const USER_KEY = "kisandirect-user";
 
