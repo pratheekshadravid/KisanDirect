@@ -75,6 +75,28 @@ const snapshotImages = {
   spinach: "photo-1576045057995-568f588f82fb", grape: "photo-1537640538966-79f369143f8f",
 };
 
+const snapshotImageUrl = (image) => {
+  if (!image) return "";
+  if (/^(https?:\/\/|data:image\/)/i.test(image)) return image;
+  return `https://images.unsplash.com/${image}?auto=format&fit=crop&w=720&q=80`;
+};
+
+function ProductImage({ image, fallbackImage, alt, icon }) {
+  const [failedSourceCount, setFailedSourceCount] = useState(0);
+  const sources = [...new Set([snapshotImageUrl(image), snapshotImageUrl(fallbackImage)].filter(Boolean))];
+  const source = sources[failedSourceCount];
+
+  useEffect(() => {
+    setFailedSourceCount(0);
+  }, [image, fallbackImage]);
+
+  return <div className="relative h-36 bg-emerald-50">
+    {source
+      ? <img src={source} alt={alt} loading="lazy" onError={() => setFailedSourceCount((count) => count + 1)} className="h-full w-full object-cover" />
+      : <div aria-hidden="true" className="flex h-full flex-col items-center justify-center gap-1 text-emerald-800"><span className="text-4xl">{icon || "🌱"}</span><span className="text-[10px] font-semibold text-stone-500">Photo unavailable</span></div>}
+  </div>;
+}
+
 const categories = ["All", "Vegetables", "Fruits", "Grains", "Dairy & Honey"];
 const categoryKey = { All: "all", Vegetables: "vegetables", Fruits: "fruits", Grains: "grains", "Dairy & Honey": "dairy" };
 const issueKeys = ["otpIssue", "locationIssue", "priceIssue", "paymentIssue", "other"];
@@ -99,7 +121,7 @@ function MarketSnapshot({ products, query, setQuery, scrollToAuth, language, err
       {error && <p role="alert" className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700">{error}</p>}
       <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {matchingProducts.map((item) => <article key={item.name} className="overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:-translate-y-0.5 hover:shadow-card">
-          <div className="relative h-36 bg-emerald-50"><img src={`https://images.unsplash.com/${item.image}?auto=format&fit=crop&w=720&q=80`} alt={item.name} loading="lazy" className="h-full w-full object-cover" /><span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold ${item.name === "Wheat" ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-800"}`}>{item.name === "Wheat" ? "-0.8%" : "+2.4%"}</span></div>
+          <div className="relative"><ProductImage image={item.image} fallbackImage={item.fallbackImage} alt={item.name} icon={item.icon} /><span className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-[10px] font-bold ${item.name === "Wheat" ? "bg-red-50 text-red-600" : "bg-emerald-50 text-emerald-800"}`}>{item.name === "Wheat" ? "-0.8%" : "+2.4%"}</span></div>
           <div className="p-4"><div className="flex items-start justify-between gap-2"><div><h3 className="font-display text-base font-extrabold text-stone-900">{item.name}</h3><p className="mt-1 text-xs text-stone-500">{item.farmer}</p></div><p className="whitespace-nowrap font-display text-lg font-extrabold text-emerald-800">₹{item.direct}<span className="text-xs font-semibold text-stone-500"> / kg</span></p></div><button onClick={() => scrollToAuth("customer")} className="mt-4 w-full rounded-lg border border-emerald-200 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-700 hover:text-white">Explore produce <ArrowRight size={13} className="ml-1 inline" /></button></div>
         </article>)}
       </div>
@@ -218,6 +240,9 @@ function App() {
 
   const products = useMemo(() => marketListings.map((item) => {
     const crop = item.cropName.toLowerCase();
+    const cropKey = Object.keys(snapshotImages).find((key) => crop.includes(key));
+    const fallbackImage = cropKey ? snapshotImages[cropKey] : "";
+    const sellerImage = /^(https?:\/\/|data:image\/)/i.test(item.imageUrl || "") ? item.imageUrl : "";
     return {
       id: item._id, name: item.cropName, category: item.category || "Other",
       farmer: item.farmLocation || item.farmerName, distance: "—",
@@ -225,7 +250,8 @@ function App() {
       savings: item.marketRefPrice ? Math.round((item.marketRefPrice - item.pricePerUnit) / item.marketRefPrice * 1000) / 10 : 0,
       icon: crop.includes("tomato") ? "🍅" : crop.includes("onion") ? "🧅" : crop.includes("potato") ? "🥔" : crop.includes("spinach") ? "🥬" : crop.includes("wheat") ? "🌾" : "🌱",
       color: "bg-emerald-50",
-      image: item.imageUrl?.startsWith("http") ? item.imageUrl : snapshotImages[Object.keys(snapshotImages).find((key) => crop.includes(key))] || snapshotImages.spinach,
+      image: sellerImage || fallbackImage,
+      fallbackImage,
     };
   }), [marketListings]);
 
