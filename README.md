@@ -34,7 +34,7 @@ KisanDirect is a React marketplace with an Express/Mongoose API. Run the Vite cl
 
    The API listens at `http://localhost:5000`. It does not create demo accounts or listings automatically. Customers and farmers can create their own accounts through Sign Up.
 
-   To delete all customer/farmer accounts and related listings, orders, messages, bookings, and notifications in the configured database, back it up and run:
+   To delete all customer/farmer accounts and related listings, orders, product reviews, messages, bookings, and notifications in the configured database, back it up and run:
 
    ```sh
    npm run clear-accounts -- --confirm-reset
@@ -66,10 +66,14 @@ KisanDirect is a React marketplace with an Express/Mongoose API. Run the Vite cl
 - The AI assistant uses `gemini-2.5-flash`; without `GEMINI_API_KEY`, its endpoint responds with a configuration error.
 - Sellers configure UPI and/or cash on delivery. UPI links can hand off to a compatible payment app, but this project does not verify or process payment; orders are recorded as pending and must not be treated as proof of payment.
 - The displayed remaining stock includes the current customer's basket and returns to the full available amount when items are removed. Stock is reserved server-side only when an order is submitted, so another customer's unsubmitted basket does not reserve inventory.
-- Signup verifies email ownership through SMTP OTP and validates Indian mobile numbering ranges. Login supports email plus OTP or phone plus password.
+- Checkout confirms the no-return/no-refund and damaged-item video policy and lets customers use their saved delivery address or enter a different address for the order. Orders are created one farmer at a time; farmers can move orders from Pending through Confirmed, Packed, On the way, and Delivered, or reject pending/confirmed orders with a reason (inventory is returned and the customer is notified). Customers can track status and cancel eligible orders (within 3 hours for standard orders, or at least 3 days before scheduled delivery for bulk orders).
+- Bulk orders are identified when an item's quantity reaches the farmer's configured bulk-discount threshold. Bulk checkout requires a scheduled date at least 3 days ahead. Advance-booking dates must be at least 14 days ahead.
+- Farmer stock cards flag low stock in red and bold when available quantity is at or below the higher of 10% of the listing's original quantity or twice its minimum order quantity. Existing listings receive a baseline from their available quantity the first time the product API is read after this update.
+- Customers may rate products in delivered orders. Ratings are purchase-verified and shown as a product-level average; they do not change the separate farmer profile rating.
+- Signup verifies email ownership through SMTP OTP, validates Indian mobile numbering ranges, rejects name/password keyboard patterns, and suggests secure passwords. Login supports email plus OTP or phone plus password.
 - Support email/phone shown in the contact section are read from `SUPPORT_EMAIL` and `SUPPORT_PHONE`; they are not hardcoded in the client.
 
-Build the client with `npm run build`.
+Run the order-policy checks with `npm test` and build the client with `npm run build`.
 
 ## Deploying on Vercel
 

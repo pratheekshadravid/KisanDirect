@@ -1,12 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight, BadgeCheck, Check, ChevronDown, CircleHelp, Clock3, Coins,
-  ImagePlus, Leaf, LocateFixed, MapPin, Menu, MessageCircle, Mic2, Send, ShieldCheck,
+  ImagePlus, Leaf, LocateFixed, MapPin, Menu, MessageCircle, Mic2, Send, ShieldCheck, Sparkles,
   ShoppingBasket, Sprout, Star, TrendingDown, UserRound, UsersRound, X, Zap,
 } from "lucide-react";
 import Workspace from "./Workspace.jsx";
 import Localized from "./Localization.jsx";
 import api, { clearSession, readSession, saveSession } from "./api.js";
+import {
+  generateStrongSignupPassword,
+  normalizeSignupName,
+  validateSignupName,
+  validateSignupPassword,
+} from "../shared/signupValidation.js";
 
 const translations = {
   en: {
@@ -14,9 +20,9 @@ const translations = {
     location: "Enable Location", located: "Bengaluru Rural, Karnataka", login: "Login", signup: "Sign Up", customer: "Customer", farmer: "Farmer",
     buyer: "Buyer", seller: "Seller", heroEyebrow: "A fairer food system starts here", heroTitle: "Good food. Fair prices. A better deal for everyone.", heroText: "We bring farmers and families closer. Farmers earn what their harvest is worth, and you get fresh, traceable produce straight from the people who grow it.",
     joinFarmer: "I'm a farmer", shopProduce: "Explore fresh produce", noMiddlemen: "Middleman commission", farmDoor: "Farm-to-door", priceClarity: "Price transparency",
-    locationHint: "Turn on location to discover the freshest harvests from farms closest to you.", authTitle: "Your farm-to-home journey", authSub: "Join a community growing a fairer food future.", name: "Full name", email: "Email address", age: "Age",
+    locationHint: "Turn on location to discover the freshest harvests from farms closest to you.", authTitle: "Your farm-to-home journey", authSub: "Join a community growing a fairer food future.", name: "Full name", realNameHint: "Use your real name to avoid having your order rejected.", email: "Email address", age: "Age",
     phone: "Phone number", sendOtp: "Send OTP", verifyOtp: "Verify OTP", password: "Password", allowLocation: "Allow location access to match me with nearby farms and buyers",
-    address: "Delivery address", pincode: "Pincode", categories: "Preferred produce categories", farmName: "Farm name", village: "Village / district", farmSize: "Farm size (acres)", crops: "Primary crops grown",
+    address: "Default delivery address", pincode: "Pincode", categories: "Preferred produce categories", farmName: "Farm name", village: "Village / district", farmSize: "Farm size (acres)", crops: "Primary crops grown",
     loginWithPhone: "Phone + password", loginWithEmail: "Email + OTP", emailLogin: "Email + OTP", ageError: "You must be 18 or older to create an account.", emailVerifyRequired: "Verify your email with the 6-digit code to continue.", locationDenied: "Location access wasn't granted. You can enable it in your browser settings.", otpSent: "Verification code sent.", otpVerified: "Email verified",
     createAccount: "Create my account", welcomeBack: "Welcome back", continue: "Continue", forgotPassword: "Forgot password?", resetPassword: "Reset your password", resetEmailInstructions: "Enter the email address you used to create your account.", resetPasswordInstructions: "Choose a new password with at least 8 characters.", newPassword: "New password", confirmPassword: "Confirm new password", sendResetLink: "Send reset link", changePassword: "Change password", passwordsDontMatch: "The passwords do not match.", backToLogin: "Back to login", marketTitle: "A better price, on both sides of the basket.", marketSub: "See what the market charges, what farmers earn, and how much you save by buying direct.", search: "Search produce or farmer…", all: "All",
     vegetables: "Vegetables", fruits: "Fruits", grains: "Grains", dairy: "Dairy & Honey", product: "Crop / product", nearest: "Nearest farmer", marketPrice: "Market price", directPrice: "Farmer price", savings: "You save", buy: "Buy direct",
@@ -31,9 +37,9 @@ const translations = {
     location: "ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ", located: "ಬೆಂಗಳೂರು ಗ್ರಾಮಾಂತರ, ಕರ್ನಾಟಕ", login: "ಲಾಗಿನ್", signup: "ಸೈನ್ ಅಪ್", customer: "ಗ್ರಾಹಕ", farmer: "ರೈತ",
     buyer: "ಖರೀದಿದಾರ", seller: "ಮಾರಾಟಗಾರ", heroEyebrow: "ನ್ಯಾಯಯುತ ಆಹಾರ ವ್ಯವಸ್ಥೆ ಇಲ್ಲಿಂದ ಆರಂಭ", heroTitle: "ಉತ್ತಮ ಆಹಾರ. ನ್ಯಾಯಯುತ ಬೆಲೆ. ಎಲ್ಲರಿಗೂ ಉತ್ತಮ.", heroText: "ರೈತರು ಮತ್ತು ಕುಟುಂಬಗಳನ್ನು ಹತ್ತಿರ ತರುತ್ತೇವೆ. ರೈತರಿಗೆ ತಮ್ಮ ಬೆಳೆಗೆ ನ್ಯಾಯಯುತ ಬೆಲೆ, ನಿಮಗೆ ಬೆಳೆದವರಿಂದಲೇ ತಾಜಾ ಉತ್ಪನ್ನ.",
     joinFarmer: "ನಾನು ರೈತ", shopProduce: "ತಾಜಾ ಉತ್ಪನ್ನ ನೋಡಿ", noMiddlemen: "ಮಧ್ಯವರ್ತಿ ಕಮಿಷನ್", farmDoor: "ಮನೆಯ ಬಾಗಿಲಿಗೆ", priceClarity: "ಬೆಲೆ ಪಾರದರ್ಶಕತೆ",
-    locationHint: "ನಿಮ್ಮ ಹತ್ತಿರದ ತಾಜಾ ಫಸಲನ್ನು ನೋಡಲು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ.", authTitle: "ನಿಮ್ಮ ಹೊಲದಿಂದ ಮನೆಗೆ ಪ್ರಯಾಣ", authSub: "ನ್ಯಾಯಯುತ ಆಹಾರ ಭವಿಷ್ಯಕ್ಕಾಗಿ ನಮ್ಮೊಂದಿಗೆ ಸೇರಿ.", name: "ಪೂರ್ಣ ಹೆಸರು", email: "ಇಮೇಲ್ ವಿಳಾಸ", age: "ವಯಸ್ಸು",
+    locationHint: "ನಿಮ್ಮ ಹತ್ತಿರದ ತಾಜಾ ಫಸಲನ್ನು ನೋಡಲು ಸ್ಥಳ ಸಕ್ರಿಯಗೊಳಿಸಿ.", authTitle: "ನಿಮ್ಮ ಹೊಲದಿಂದ ಮನೆಗೆ ಪ್ರಯಾಣ", authSub: "ನ್ಯಾಯಯುತ ಆಹಾರ ಭವಿಷ್ಯಕ್ಕಾಗಿ ನಮ್ಮೊಂದಿಗೆ ಸೇರಿ.", name: "ಪೂರ್ಣ ಹೆಸರು", realNameHint: "ಆರ್ಡರ್ ತಿರಸ್ಕರಿಸದಂತೆ ನಿಮ್ಮ ನಿಜವಾದ ಹೆಸರನ್ನು ಬಳಸಿ.", email: "ಇಮೇಲ್ ವಿಳಾಸ", age: "ವಯಸ್ಸು",
     phone: "ದೂರವಾಣಿ ಸಂಖ್ಯೆ", sendOtp: "OTP ಕಳುಹಿಸಿ", verifyOtp: "OTP ಪರಿಶೀಲಿಸಿ", password: "ಪಾಸ್‌ವರ್ಡ್", allowLocation: "ಹತ್ತಿರದ ರೈತರು ಮತ್ತು ಖರೀದಿದಾರರನ್ನು ಹುಡುಕಲು ಸ್ಥಳ ಅನುಮತಿಸಿ",
-    address: "ವಿತರಣಾ ವಿಳಾಸ", pincode: "ಪಿನ್‌ಕೋಡ್", categories: "ಆದ್ಯತೆಯ ಉತ್ಪನ್ನಗಳು", farmName: "ಹೊಲದ ಹೆಸರು", village: "ಗ್ರಾಮ / ಜಿಲ್ಲೆ", farmSize: "ಹೊಲದ ವಿಸ್ತೀರ್ಣ (ಎಕರೆ)", crops: "ಬೆಳೆಯುವ ಪ್ರಮುಖ ಬೆಳೆಗಳು",
+    address: "ಪೂರ್ವನಿಯೋಜಿತ ವಿತರಣಾ ವಿಳಾಸ", pincode: "ಪಿನ್‌ಕೋಡ್", categories: "ಆದ್ಯತೆಯ ಉತ್ಪನ್ನಗಳು", farmName: "ಹೊಲದ ಹೆಸರು", village: "ಗ್ರಾಮ / ಜಿಲ್ಲೆ", farmSize: "ಹೊಲದ ವಿಸ್ತೀರ್ಣ (ಎಕರೆ)", crops: "ಬೆಳೆಯುವ ಪ್ರಮುಖ ಬೆಳೆಗಳು",
     loginWithPhone: "ದೂರವಾಣಿ + ಪಾಸ್‌ವರ್ಡ್", loginWithEmail: "ಇಮೇಲ್ + OTP", emailLogin: "ಇಮೇಲ್ + OTP", ageError: "ಖಾತೆ ತೆರೆಯಲು ನಿಮ್ಮ ವಯಸ್ಸು 18 ಅಥವಾ ಹೆಚ್ಚು ಇರಬೇಕು.", emailVerifyRequired: "ಮುಂದುವರಿಯಲು 6 ಅಂಕಿಯ ಕೋಡ್ ಮೂಲಕ ಇಮೇಲ್ ಪರಿಶೀಲಿಸಿ.", locationDenied: "ಸ್ಥಳ ಅನುಮತಿ ಸಿಕ್ಕಿಲ್ಲ. ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಸಕ್ರಿಯಗೊಳಿಸಿ.", otpSent: "ಪರಿಶೀಲನಾ ಕೋಡ್ ಕಳುಹಿಸಲಾಗಿದೆ.", otpVerified: "ಇಮೇಲ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ",
     createAccount: "ಖಾತೆ ತೆರೆಯಿರಿ", welcomeBack: "ಮತ್ತೆ ಸ್ವಾಗತ", continue: "ಮುಂದುವರಿಯಿರಿ", forgotPassword: "ಪಾಸ್‌ವರ್ಡ್ ಮರೆತಿರಾ?", resetPassword: "ನಿಮ್ಮ ಪಾಸ್‌ವರ್ಡ್ ಮರುಹೊಂದಿಸಿ", resetEmailInstructions: "ಖಾತೆ ರಚಿಸಲು ಬಳಸಿದ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ನಮೂದಿಸಿ.", resetPasswordInstructions: "ಕನಿಷ್ಠ 8 ಅಕ್ಷರಗಳ ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ಆಯ್ಕೆಮಾಡಿ.", newPassword: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್", confirmPassword: "ಹೊಸ ಪಾಸ್‌ವರ್ಡ್ ದೃಢೀಕರಿಸಿ", sendResetLink: "ರೀಸೆಟ್ ಲಿಂಕ್ ಕಳುಹಿಸಿ", changePassword: "ಪಾಸ್‌ವರ್ಡ್ ಬದಲಾಯಿಸಿ", passwordsDontMatch: "ಪಾಸ್‌ವರ್ಡ್‌ಗಳು ಹೊಂದಿಕೆಯಾಗುತ್ತಿಲ್ಲ.", backToLogin: "ಲಾಗಿನ್‌ಗೆ ಹಿಂತಿರುಗಿ", marketTitle: "ಬುಟ್ಟಿಯ ಎರಡೂ ಬದಿಗಳಿಗೆ ಉತ್ತಮ ಬೆಲೆ.", marketSub: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ, ರೈತರ ಆದಾಯ ಮತ್ತು ನೇರ ಖರೀದಿಯ ಉಳಿತಾಯ ನೋಡಿ.", search: "ಉತ್ಪನ್ನ ಅಥವಾ ರೈತರನ್ನು ಹುಡುಕಿ…", all: "ಎಲ್ಲಾ",
     vegetables: "ತರಕಾರಿಗಳು", fruits: "ಹಣ್ಣುಗಳು", grains: "ಧಾನ್ಯಗಳು", dairy: "ಹೈನುಗಾರಿಕೆ ಮತ್ತು ಜೇನು", product: "ಬೆಳೆ / ಉತ್ಪನ್ನ", nearest: "ಹತ್ತಿರದ ರೈತ", marketPrice: "ಮಾರುಕಟ್ಟೆ ಬೆಲೆ", directPrice: "ರೈತರ ಬೆಲೆ", savings: "ಉಳಿತಾಯ", buy: "ನೇರವಾಗಿ ಖರೀದಿಸಿ",
@@ -48,9 +54,9 @@ const translations = {
     location: "लोकेशन चालू करें", located: "बेंगलुरु ग्रामीण, कर्नाटक", login: "लॉग इन", signup: "साइन अप", customer: "ग्राहक", farmer: "किसान",
     buyer: "खरीदार", seller: "विक्रेता", heroEyebrow: "बेहतर खाद्य व्यवस्था की शुरुआत यहीं", heroTitle: "अच्छा खाना। सही दाम। सबके लिए बेहतर।", heroText: "हम किसानों और परिवारों को करीब लाते हैं। किसानों को उनकी फसल का सही दाम और आपको उगाने वालों से ताज़ा, भरोसेमंद उपज मिलती है।",
     joinFarmer: "मैं किसान हूँ", shopProduce: "ताज़ी उपज देखें", noMiddlemen: "बिचौलिया कमीशन", farmDoor: "खेत से घर तक", priceClarity: "कीमत में पारदर्शिता",
-    locationHint: "अपने पास के खेतों से ताज़ी उपज देखने के लिए लोकेशन चालू करें।", authTitle: "खेत से घर तक का आपका सफ़र", authSub: "बेहतर और निष्पक्ष खाद्य भविष्य से जुड़ें।", name: "पूरा नाम", email: "ईमेल पता", age: "उम्र",
+    locationHint: "अपने पास के खेतों से ताज़ी उपज देखने के लिए लोकेशन चालू करें।", authTitle: "खेत से घर तक का आपका सफ़र", authSub: "बेहतर और निष्पक्ष खाद्य भविष्य से जुड़ें।", name: "पूरा नाम", realNameHint: "ऑर्डर अस्वीकार होने से बचाने के लिए अपना असली नाम लिखें।", email: "ईमेल पता", age: "उम्र",
     phone: "फ़ोन नंबर", sendOtp: "OTP भेजें", verifyOtp: "OTP सत्यापित करें", password: "पासवर्ड", allowLocation: "पास के किसानों और खरीदारों से जुड़ने के लिए लोकेशन की अनुमति दें",
-    address: "डिलीवरी का पता", pincode: "पिनकोड", categories: "पसंदीदा उपज श्रेणियाँ", farmName: "खेत का नाम", village: "गाँव / ज़िला", farmSize: "खेत का आकार (एकड़)", crops: "मुख्य फ़सलें",
+    address: "डिफ़ॉल्ट डिलीवरी पता", pincode: "पिनकोड", categories: "पसंदीदा उपज श्रेणियाँ", farmName: "खेत का नाम", village: "गाँव / ज़िला", farmSize: "खेत का आकार (एकड़)", crops: "मुख्य फ़सलें",
     loginWithPhone: "फ़ोन + पासवर्ड", loginWithEmail: "ईमेल + OTP", emailLogin: "ईमेल + OTP", ageError: "खाता बनाने के लिए आपकी उम्र 18 या उससे अधिक होनी चाहिए।", emailVerifyRequired: "आगे बढ़ने के लिए 6 अंकों के कोड से ईमेल सत्यापित करें।", locationDenied: "लोकेशन की अनुमति नहीं मिली। इसे ब्राउज़र सेटिंग में चालू करें।", otpSent: "सत्यापन कोड भेजा गया।", otpVerified: "ईमेल सत्यापित",
     createAccount: "मेरा खाता बनाएँ", welcomeBack: "वापस स्वागत है", continue: "आगे बढ़ें", forgotPassword: "पासवर्ड भूल गए?", resetPassword: "अपना पासवर्ड रीसेट करें", resetEmailInstructions: "खाता बनाते समय इस्तेमाल किया गया ईमेल पता दर्ज करें।", resetPasswordInstructions: "कम से कम 8 अक्षरों का नया पासवर्ड चुनें।", newPassword: "नया पासवर्ड", confirmPassword: "नए पासवर्ड की पुष्टि करें", sendResetLink: "रीसेट लिंक भेजें", changePassword: "पासवर्ड बदलें", passwordsDontMatch: "दोनों पासवर्ड मेल नहीं खाते।", backToLogin: "लॉगिन पर वापस जाएँ", marketTitle: "टोकरी के दोनों तरफ़ बेहतर दाम।", marketSub: "बाज़ार का भाव, किसानों की कमाई और सीधे खरीदने पर आपकी बचत देखें।", search: "उपज या किसान खोजें…", all: "सभी",
     vegetables: "सब्ज़ियाँ", fruits: "फल", grains: "अनाज", dairy: "डेयरी और शहद", product: "फ़सल / उत्पाद", nearest: "नज़दीकी किसान", marketPrice: "बाज़ार भाव", directPrice: "किसान का भाव", savings: "आपकी बचत", buy: "सीधे खरीदें",
@@ -123,6 +129,10 @@ function App() {
     methods: [],
   });
   const [role, setRole] = useState("customer");
+  const [signupName, setSignupName] = useState("");
+  const [signupEmail, setSignupEmail] = useState("");
+  const [signupPassword, setSignupPassword] = useState("");
+  const [passwordSuggestion, setPasswordSuggestion] = useState("");
   const [resetToken, setResetToken] = useState(() => new URLSearchParams(window.location.search).get("resetToken") || "");
   const [passwordRecoveryView, setPasswordRecoveryView] = useState(() => (
     new URLSearchParams(window.location.search).has("resetToken") ? "reset" : null
@@ -156,6 +166,8 @@ function App() {
   const [assistantImage, setAssistantImage] = useState(null);
   const [assistantError, setAssistantError] = useState("");
   const [signupCoordinates, setSignupCoordinates] = useState(null);
+  const signupNameError = validateSignupName(signupName);
+  const signupPasswordError = validateSignupPassword(signupPassword, signupName, signupEmail);
   const t = translations[language];
   const assistantImagePreview = useMemo(() => assistantImage ? URL.createObjectURL(assistantImage) : "", [assistantImage]);
 
@@ -268,6 +280,22 @@ function App() {
     setOtp("");
   };
 
+  const suggestSignupPassword = () => {
+    try {
+      setPasswordSuggestion(generateStrongSignupPassword(signupName, signupEmail));
+      setAuthMessage("");
+    } catch (error) {
+      setPasswordSuggestion("");
+      setAuthMessage(error.message);
+    }
+  };
+
+  const applyPasswordSuggestion = () => {
+    if (!passwordSuggestion || validateSignupPassword(passwordSuggestion, signupName, signupEmail)) return;
+    setSignupPassword(passwordSuggestion);
+    setPasswordSuggestion("");
+  };
+
   const verifyOtp = async () => {
     const inputId = authTab === "signup" ? "signup-email" : "login-contact";
     const email = document.getElementById(inputId)?.value.trim().toLowerCase();
@@ -310,6 +338,18 @@ function App() {
   const handleAuthSubmit = async (event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
+    if (authTab === "signup") {
+      const nameError = validateSignupName(signupName);
+      if (nameError) {
+        setAuthMessage(nameError);
+        return;
+      }
+      const passwordError = validateSignupPassword(signupPassword, signupName, signupEmail);
+      if (passwordError) {
+        setAuthMessage(passwordError);
+        return;
+      }
+    }
     if (authTab === "signup" && Number(data.get("age")) < 18) {
       setAuthMessage(t.ageError);
       return;
@@ -325,7 +365,7 @@ function App() {
         const village = String(data.get("village") || "");
         const [district, ...stateParts] = village.split(",").map((part) => part.trim());
         const values = {
-          fullName: data.get("name"), email: data.get("email"), emailOtp: otp, age: Number(data.get("age")),
+          fullName: normalizeSignupName(data.get("name")), email: data.get("email"), emailOtp: otp, age: Number(data.get("age")),
           phone: data.get("phone"), password: data.get("password"), role,
           location: { address: data.get("address") || village, district: role === "farmer" ? district : "", state: stateParts.join(", "), ...(signupCoordinates || {}) },
           ...(role === "farmer" ? {
@@ -572,12 +612,12 @@ function App() {
                 <div><label className="label" htmlFor="confirm-new-password">{t.confirmPassword}</label><input id="confirm-new-password" name="confirmPassword" type="password" autoComplete="new-password" minLength="8" className="field" required /></div>
               </> : authTab === "signup" ? <>
                 <div className="grid grid-cols-2 gap-3">
-                  <div><label className="label" htmlFor="full-name">{t.name}</label><input id="full-name" name="name" className="field" placeholder={t.name} required /></div>
+                  <div><label className="label" htmlFor="full-name">{t.name}</label><input id="full-name" name="name" value={signupName} onChange={(event) => { setSignupName(event.target.value); setPasswordSuggestion(""); }} maxLength={120} autoComplete="name" aria-invalid={Boolean(signupName && signupNameError)} aria-describedby="signup-name-feedback signup-name-hint" className="field" placeholder={t.name} required />{signupName && <p id="signup-name-feedback" role="status" aria-live="polite" className={`mt-1 text-[10px] ${signupNameError ? "text-red-700" : "text-emerald-700"}`}>{signupNameError || "Name looks good."}</p>}<p id="signup-name-hint" className="mt-1 text-[10px] text-stone-500">{t.realNameHint}</p></div>
                   <div><label className="label" htmlFor="age">{t.age}</label><input id="age" name="age" type="number" min="18" max="120" className="field" placeholder="18+" required /><p className="mt-1 text-[10px] text-stone-400">{t.ageError}</p></div>
                 </div>
                 <div>
                   <label className="label" htmlFor="signup-email">{t.email}</label>
-                  <div className="flex gap-2"><input id="signup-email" name="email" type="email" onChange={clearOtpState} className="field min-w-0 flex-1" title="Enter a valid email address using a real, reachable domain." required /><button type="button" onClick={handleOtp} className="shrink-0 rounded-xl bg-amber-100 px-3 text-xs font-bold text-amber-800 transition hover:bg-amber-200">{t.sendOtp}</button></div>
+                  <div className="flex gap-2"><input id="signup-email" name="email" type="email" value={signupEmail} onChange={(event) => { setSignupEmail(event.target.value); setPasswordSuggestion(""); clearOtpState(); }} className="field min-w-0 flex-1" title="Enter a valid email address using a real, reachable domain." required /><button type="button" onClick={handleOtp} className="shrink-0 rounded-xl bg-amber-100 px-3 text-xs font-bold text-amber-800 transition hover:bg-amber-200">{t.sendOtp}</button></div>
                   <p className="mt-1 text-[10px] text-stone-500">Use an email address with a real, reachable domain.</p>
                   {otpSent && <div className="mt-2 flex gap-2"><input aria-label="6-digit email verification code" inputMode="numeric" maxLength="6" value={otp} onChange={(event) => setOtp(event.target.value.replace(/\D/g, ""))} className="field tracking-[.3em]" placeholder="• • • • • •" /><button type="button" onClick={verifyOtp} className={`shrink-0 rounded-xl px-3 text-xs font-bold ${otpVerified ? "bg-emerald-100 text-emerald-800" : "bg-stone-100 text-stone-700 hover:bg-stone-200"}`}>{otpVerified ? <span className="flex items-center gap-1"><Check size={14} />{t.otpVerified}</span> : t.verifyOtp}</button></div>}
                   {otpSent && <p className="mt-1 text-[10px] text-emerald-700">{t.otpSent}</p>}
@@ -587,10 +627,14 @@ function App() {
                   <div className="flex gap-2"><div className="field flex max-w-[90px] items-center gap-1.5 text-stone-500">🇮🇳 <span>+91</span></div><input id="signup-phone" name="phone" type="tel" inputMode="numeric" pattern="[6-9][0-9]{9}" title="Enter a valid 10-digit Indian mobile number beginning with 6–9." className="field min-w-0 flex-1" placeholder="10-digit mobile number" required /></div>
                   <p className="mt-1 text-[10px] text-stone-500">Use a valid 10-digit Indian mobile number beginning with 6–9.</p>
                 </div>
-                <label className="label" htmlFor="signup-password">{t.password}</label>
-                <input id="signup-password" name="password" type="password" minLength="8" className="field -mt-2" placeholder="••••••••" required />
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2"><label className="label" htmlFor="signup-password">{t.password}</label><button type="button" onClick={suggestSignupPassword} className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 hover:underline"><Sparkles size={13} />Suggest Strong Password</button></div>
+                  <input id="signup-password" name="password" type="password" autoComplete="new-password" value={signupPassword} onChange={(event) => setSignupPassword(event.target.value)} minLength="10" aria-invalid={Boolean(signupPassword && signupPasswordError)} aria-describedby="signup-password-feedback" className="field" placeholder="At least 10 characters" required />
+                  <p id="signup-password-feedback" role="status" aria-live="polite" className={`mt-1 text-[10px] ${signupPassword ? signupPasswordError ? "text-red-700" : "text-emerald-700" : "text-stone-500"}`}>{signupPassword ? signupPasswordError || "Password meets all requirements." : "Use uppercase, lowercase, a number, a special character, and avoid predictable patterns."}</p>
+                  {passwordSuggestion && <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-emerald-50 px-3 py-2"><code className="break-all text-xs font-bold tracking-wide text-emerald-900">{passwordSuggestion}</code><button type="button" onClick={applyPasswordSuggestion} disabled={Boolean(validateSignupPassword(passwordSuggestion, signupName, signupEmail))} className="shrink-0 rounded-md bg-emerald-700 px-2.5 py-1.5 text-[10px] font-bold text-white disabled:cursor-not-allowed disabled:opacity-50">Apply suggestion</button></div>}
+                </div>
                 {role === "customer" ? <div className="grid grid-cols-2 gap-3">
-                  <div><label className="label" htmlFor="address">{t.address}</label><input id="address" name="address" className="field" placeholder="Bengaluru, Karnataka" required /></div>
+                  <div><label className="label" htmlFor="address">{t.address}</label><input id="address" name="address" className="field" maxLength={300} placeholder="House, street, village / city" required /><p className="mt-1 text-[10px] text-stone-500">Choose this saved address or enter a different one when ordering.</p></div>
                   <div><label className="label" htmlFor="pincode">{t.pincode}</label><input id="pincode" name="pincode" inputMode="numeric" pattern="[0-9]{6}" className="field" placeholder="560001" required /></div>
                   <div className="col-span-2"><label className="label" htmlFor="produce">{t.categories}</label><select id="produce" name="categories" className="field"><option>Vegetables, Fruits</option><option>Grains & pulses</option><option>Dairy & honey</option><option>Everything fresh</option></select></div>
                 </div> : <div className="grid grid-cols-2 gap-3">
@@ -619,7 +663,7 @@ function App() {
               </>}
               {passwordRecoveryView && <button type="button" onClick={leavePasswordRecovery} className="text-xs font-semibold text-stone-600 hover:text-emerald-800">{t.backToLogin}</button>}
               {authMessage && <p role="status" className={`rounded-lg px-3 py-2 text-xs font-semibold ${authMessage.includes("18") || authMessage.includes("Enter") || authMessage.includes("invalid") || authMessage.includes("required") || authMessage.includes("unavailable") || authMessage.includes("could not") || authMessage.includes("not match") || authMessage.includes("must contain") || authMessage === t.passwordsDontMatch ? "bg-amber-50 text-amber-800" : "bg-emerald-50 text-emerald-800"}`}>{authMessage}</p>}
-              <button disabled={authBusy} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/10 transition hover:bg-emerald-800 disabled:cursor-wait disabled:opacity-60">{authBusy ? "Please wait…" : passwordRecoveryView === "request" ? t.sendResetLink : passwordRecoveryView === "reset" ? t.changePassword : authTab === "signup" ? t.createAccount : t.continue}<ArrowRight size={16} /></button>
+              <button disabled={authBusy || (!passwordRecoveryView && authTab === "signup" && (Boolean(signupNameError) || Boolean(signupPasswordError)))} type="submit" className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 py-3 text-sm font-bold text-white shadow-md shadow-emerald-900/10 transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60">{authBusy ? "Please wait…" : passwordRecoveryView === "request" ? t.sendResetLink : passwordRecoveryView === "reset" ? t.changePassword : authTab === "signup" ? t.createAccount : t.continue}<ArrowRight size={16} /></button>
               {!passwordRecoveryView && <p className="text-center text-[10px] leading-4 text-stone-400">By continuing, you agree to our Terms of Service and Privacy Policy.</p>}
             </form>
           </div>

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import mongoose from "mongoose";
 import Product from "../models/Product.js";
+import ProductReview from "../models/ProductReview.js";
 import User from "../models/User.js";
 import { authenticate, requireRole } from "../middleware/auth.js";
 import { imageDataUrl, imageUpload } from "../middleware/upload.js";
@@ -10,8 +11,23 @@ const editableFields = [
   "cropName", "farmLocation", "availableQty", "unit", "minOrderQty", "pricePerUnit",
   "marketRefPrice", "bulkDiscountStart", "bulkDiscountPercent", "harvestDate", "imageUrl", "isSoldOut", "category",
 ];
+let stockBaselineMigration;
+
+async function initializeStockBaselines() {
+  if (!stockBaselineMigration) {
+    stockBaselineMigration = Product.updateMany(
+      { $or: [{ initialQty: { $exists: false } }, { initialQty: null }] },
+      [{ $set: { initialQty: "$availableQty" } }],
+    ).catch((error) => {
+      stockBaselineMigration = null;
+      throw error;
+    });
+  }
+  await stockBaselineMigration;
+}
 
 router.get("/", async (req, res) => {
+  await initializeStockBaselines();
   const filter = {};
   if (req.query.includeSoldOut !== "true") filter.isSoldOut = false;
   if (req.query.farmerId && mongoose.isValidObjectId(req.query.farmerId)) filter.farmerId = req.query.farmerId;
@@ -21,6 +37,18 @@ router.get("/", async (req, res) => {
   }
   if (req.query.category) filter.category = String(req.query.category);
   let products = await Product.find(filter).sort({ createdAt: -1 }).populate("farmerId", "rating reviewCount").lean();
+  const reviews = products.length
+    ? await ProductReview.aggregate([
+      { $match: { productId: { $in: products.map((product) => product._id) } } },
+      { $group: { _id: "$productId", ratingAverage: { $avg: "$rating" }, reviewCount: { $sum: 1 } } },
+    ])
+    : [];
+  const reviewMap = new Map(reviews.map((review) => [String(review._id), review]));
+  products = products.map((product) => ({
+    ...product,
+    ratingAverage: reviewMap.get(String(product._id))?.ratingAverage || 0,
+    reviewCount: reviewMap.get(String(product._id))?.reviewCount || 0,
+  }));
   if (Number.isFinite(Number(req.query.lat)) && Number.isFinite(Number(req.query.lng))) {
     const farmerIds = [...new Set(products.map((product) => String(product.farmerId?._id || product.farmerId)))];
     const farmers = await User.find({ _id: { $in: farmerIds } }).select("location").lean();
@@ -50,7 +78,7 @@ router.post("/", authenticate, requireRole("farmer"), imageUpload.single("cropIm
     farmerId: req.user._id,
     farmerName: req.user.farmName || req.user.fullName,
     farmLocation: body.farmLocation || [req.user.location?.district, req.user.location?.state].filter(Boolean).join(", "),
-    cropName, category: body.category || "Other", availableQty, unit: body.unit || "kg",
+    cropName, category: body.category || "Other", availableQty, initialQty: availableQty, unit: body.unit || "kg",
     minOrderQty: Number(body.minOrderQty || 1), pricePerUnit,
     marketRefPrice: Number(body.marketRefPrice || 0), bulkDiscountStart: Number(body.bulkDiscountStart || 0),
     bulkDiscountPercent: Number(body.bulkDiscountPercent || 0), harvestDate: body.harvestDate || undefined,
@@ -67,6 +95,10 @@ router.patch("/:id", authenticate, requireRole("farmer"), imageUpload.single("cr
   }
   for (const key of ["availableQty", "minOrderQty", "pricePerUnit", "marketRefPrice", "bulkDiscountStart", "bulkDiscountPercent"]) {
     if (Object.hasOwn(update, key)) update[key] = Number(update[key]);
+  }
+  if (Object.hasOwn(update, "availableQty")) {
+    update.initialQty = update.availableQty;
+    if (update.availableQty > 0) update.isSoldOut = false;
   }
   if (req.file) update.imageUrl = imageDataUrl(req.file);
   const product = await Product.findOneAndUpdate({ _id: req.params.id, farmerId: req.user._id }, update, { new: true, runValidators: true });

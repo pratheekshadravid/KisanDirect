@@ -8,6 +8,7 @@ import Message from "./models/Message.js";
 import Notification from "./models/Notification.js";
 import Order from "./models/Order.js";
 import Product from "./models/Product.js";
+import ProductReview from "./models/ProductReview.js";
 import User from "./models/User.js";
 
 const serverDirectory = dirname(fileURLToPath(import.meta.url));
@@ -23,12 +24,13 @@ async function clearAccounts() {
   if (!process.env.MONGO_URI) throw new Error("MONGO_URI is required.");
 
   await mongoose.connect(process.env.MONGO_URI);
-  console.warn("Deleting customer/farmer accounts, listings, orders, messages, bookings, and notifications.");
+  console.warn("Deleting customer/farmer accounts, listings, orders, reviews, messages, bookings, and notifications.");
   await Promise.all([
     AdvanceBooking.deleteMany({}),
     Message.deleteMany({}),
     Notification.deleteMany({}),
     Order.deleteMany({}),
+    ProductReview.deleteMany({}),
     Product.deleteMany({}),
     User.deleteMany({ role: { $in: ["customer", "farmer"] } }),
   ]);

@@ -7,6 +7,7 @@ const productSchema = new mongoose.Schema({
   cropName: { type: String, required: true, trim: true, maxlength: 120 },
   category: { type: String, trim: true, default: "Other" },
   availableQty: { type: Number, required: true, min: 0 },
+  initialQty: { type: Number, min: 0 },
   unit: { type: String, trim: true, default: "kg" },
   minOrderQty: { type: Number, default: 1, min: 0.001 },
   pricePerUnit: { type: Number, required: true, min: 0 },

@@ -5,6 +5,7 @@ import { createHash, createHmac, randomBytes, randomInt, timingSafeEqual } from 
 import User from "../models/User.js";
 import OtpChallenge from "../models/OtpChallenge.js";
 import Product from "../models/Product.js";
+import ProductReview from "../models/ProductReview.js";
 import Message from "../models/Message.js";
 import AdvanceBooking from "../models/AdvanceBooking.js";
 import Notification from "../models/Notification.js";
@@ -13,6 +14,11 @@ import { emailHasValidDomain, isValidEmailSyntax, normalizeIndianPhone } from ".
 import { getSmtpConfigError, sendEmailOtp, sendPasswordResetEmail } from "../utils/email.js";
 import { getSmsConfigError, sendOtpSms } from "../utils/sms.js";
 import { recipientRestrictionError } from "../utils/recipients.js";
+import {
+  normalizeSignupName,
+  validateSignupName,
+  validateSignupPassword,
+} from "../../shared/signupValidation.js";
 
 const router = Router();
 const OTP_TTL_MS = 5 * 60 * 1000;
@@ -302,11 +308,24 @@ router.post("/register", async (req, res) => {
   const phoneDetails = normalizeIndianPhone(phone);
   const normalizedPhone = phoneDetails?.nationalNumber;
   const normalizedEmail = String(email || "").trim().toLowerCase();
+  const normalizedFullName = normalizeSignupName(fullName);
+  const normalizedDeliveryAddress = String(deliveryAddress || "").trim();
+  const normalizedPincode = String(pincode || "").trim();
+  const nameError = validateSignupName(normalizedFullName);
+  if (nameError) return res.status(400).json({ message: nameError });
+  if (!["farmer", "customer"].includes(role)) {
+    return res.status(400).json({ message: "Choose a valid account type." });
+  }
+  if (!isValidEmailSyntax(normalizedEmail)) {
+    return res.status(400).json({ message: "Enter a valid email address." });
+  }
+  if (typeof password !== "string") {
+    return res.status(400).json({ message: "Enter a valid password." });
+  }
+  const passwordError = validateSignupPassword(password, normalizedFullName, normalizedEmail);
+  if (passwordError) return res.status(400).json({ message: passwordError });
   if (!phoneDetails) {
     return res.status(400).json({ message: "Enter a valid 10-digit Indian mobile number beginning with 6–9." });
-  }
-  if (!fullName?.trim() || !password || !["farmer", "customer"].includes(role)) {
-    return res.status(400).json({ message: "Name, password, and a valid account type are required." });
   }
   if (!(await emailHasValidDomain(normalizedEmail))) {
     return res.status(400).json({ message: "Enter a valid email address with a real, reachable domain." });
@@ -314,21 +333,28 @@ router.post("/register", async (req, res) => {
   if (!Number.isInteger(Number(age)) || Number(age) < 18) {
     return res.status(400).json({ message: "You must be at least 18 years old to register." });
   }
-  if (String(password).length < 8) {
-    return res.status(400).json({ message: "Password must contain at least 8 characters." });
+  if (role === "farmer" && !farmName?.trim()) {
+    return res.status(400).json({ message: "Farm name is required for farmer accounts." });
+  }
+  if (role === "customer" && (!normalizedDeliveryAddress || normalizedDeliveryAddress.length > 300)) {
+    return res.status(400).json({ message: "Enter a delivery address of 1 to 300 characters." });
+  }
+  if (role === "customer" && !/^[0-9]{6}$/.test(normalizedPincode)) {
+    return res.status(400).json({ message: "Enter a valid 6-digit delivery pincode." });
   }
   if (!(await consumeOtp("email", normalizedEmail, "signup", emailOtp))) {
     return res.status(400).json({ message: "The email verification code is invalid or expired." });
   }
-  if (role === "farmer" && !farmName?.trim()) {
-    return res.status(400).json({ message: "Farm name is required for farmer accounts." });
-  }
   try {
     const passwordHash = await bcrypt.hash(password, 12);
     const user = await User.create({
-      fullName, email: normalizedEmail, phone: normalizedPhone, passwordHash, age, role,
+      fullName: normalizedFullName, email: normalizedEmail, phone: normalizedPhone, passwordHash, age, role,
       isEmailVerified: true, isPhoneVerified: false, location,
-      ...(role === "farmer" ? { farmName, farmSizeAcres, primaryCrops } : { deliveryAddress, pincode, preferredCategories }),
+      ...(role === "farmer" ? { farmName, farmSizeAcres, primaryCrops } : {
+        deliveryAddress: normalizedDeliveryAddress,
+        pincode: normalizedPincode,
+        preferredCategories,
+      }),
     });
     return res.status(201).json({ token: createToken(user), user: publicUser(user) });
   } catch (error) {
@@ -370,6 +396,7 @@ router.delete("/account", authenticate, async (req, res) => {
     Product.deleteMany({ farmerId: req.user._id }),
     Message.deleteMany({ $or: [{ senderId: req.user._id }, { receiverId: req.user._id }] }),
     AdvanceBooking.deleteMany({ $or: [{ customerId: req.user._id }, { farmerId: req.user._id }] }),
+    ProductReview.deleteMany({ customerId: req.user._id }),
     Notification.deleteMany({ userId: req.user._id }),
     User.deleteOne({ _id: req.user._id }),
   ]);
